@@ -1982,7 +1982,7 @@ class FlextLdapService:
 
 - [ ] **Static gates**: `make check` passes
 - [ ] **Tests**: `make test` passes (95% coverage for observability components)
-- [ ] **Format**: `make fmt` reaches a fixed point
+- [ ] **Format**: `make check` reaches a fixed point
 - [ ] **Integration**: Works with existing FLEXT ecosystem observability
 - [ ] **Documentation**: Updated observability documentation
 - [ ] **Examples**: Added working observability examples
