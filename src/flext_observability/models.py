@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """Generic FLEXT Observability Models.
 
  Pydantic models with minimal code using composition and delegation.
