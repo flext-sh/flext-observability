@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """Flext Observability. Protocols package.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
@@ -31,5 +31,8 @@ install_lazy_exports(
         "FlextObservabilityProtocolsDomains": ".domains",
     },
     public_exports=__all__,
-    deferred_members=("FlextObservabilityProtocolsDomains",),
+    deferred_members=(
+        "FlextObservabilityProtocolsBase",
+        "FlextObservabilityProtocolsDomains",
+    ),
 )

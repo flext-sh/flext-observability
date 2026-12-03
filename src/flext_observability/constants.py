@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """Observability constants extending flext-core patterns.
 
 Includes metric types, alert levels, trace statuses, and configuration defaults.

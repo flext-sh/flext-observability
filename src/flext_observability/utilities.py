@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """FLEXT Observability Utilities - Centralized domain utilities.
 
 Unified utilities facade inheriting core FLEXT utilities.
