@@ -370,19 +370,12 @@ src/flext_observability/
 
 #### **Domain Layer Classes**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Mapping, Sequence
 
-from flext_observability import m, p, u
+from flext_observability import m
 
 
 # Core Domain Entities
@@ -415,17 +408,8 @@ class FlextAlert(FlextModels.Entity):
 
 #### **Service Layer Classes**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextObservabilityServices(u):
@@ -446,17 +430,8 @@ class FlextObservabilityServices(u):
 
 #### **Factory Classes**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextObservabilityMasterFactory:

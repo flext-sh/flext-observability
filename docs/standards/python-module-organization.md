@@ -193,17 +193,9 @@ modules depend on.
 
 **Import Pattern**:
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # All ecosystem projects start with observability patterns here
 ```
@@ -220,17 +212,8 @@ validation.
 
 **Entity Architecture**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import FlextMetric
 
@@ -269,17 +252,10 @@ external systems.
 
 **Service Pattern**:
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Mapping
 
 from flext_observability import FlextMetricsService
 
@@ -317,17 +293,8 @@ class FlextMetricsService:
 
 **Factory Pattern**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import FlextObservabilityMasterFactory
 
@@ -381,17 +348,8 @@ use cases.
 
 **Simple API Pattern**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import flext_create_metric, flext_create_trace
 
@@ -412,17 +370,8 @@ def flext_create_trace(operation_name: str, service_name: str) -> p.Result[Flext
 
 **Monitoring Decorator Pattern**:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import flext_monitor_function
 
@@ -455,17 +404,10 @@ observability operations.
 
 **Repository Pattern**:
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Mapping, Sequence
 
 from flext_observability import FlextObservabilityRepository
 
@@ -502,17 +444,8 @@ class FlextObservabilityRepository:
 
 All public observability exports use the `Flext` prefix for namespace separation:
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Observability entities
 FlextMetric  # Metrics collection entity
@@ -543,17 +476,8 @@ entities across 33 projects.
 
 ### **Module-Level Naming**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Module names focus on observability concerns
 entities.py  # Contains FlextMetric, FlextTrace, FlextAlert entities
@@ -569,17 +493,8 @@ obs_platform.py  # Contains FlextObservabilityPlatformV2 orchestration
 
 ### **Function Naming Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_core import p
 
@@ -619,17 +534,8 @@ def clear_global_factory() -> None: ...
 
 #### **1. Primary Pattern (Recommended for Ecosystem)**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Import from main package - gets essential observability tools
 from flext_observability import flext_create_metric, flext_monitor_function
@@ -647,17 +553,8 @@ def process_order(order_data: dict) -> p.Result[p.Dict]:
 
 #### **2. Service Integration Pattern (For FLEXT Services)**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Import services for advanced integration
 from flext_observability import (
@@ -680,7 +577,7 @@ class UserAPIService:
             return trace_result
 
         # Record request metric
-        metric_result = self.factory.create_metric(
+        self.factory.create_metric(
             "api_requests", 1, c.Aggregation.COUNT, tags={"endpoint": "/users"}
         )
 
@@ -690,17 +587,8 @@ class UserAPIService:
 
 #### **3. Infrastructure Integration Pattern (For Infrastructure Services)**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Import for infrastructure monitoring
 from flext_observability import (
@@ -721,7 +609,7 @@ class DatabaseConnectionService:
             connection_time = self._test_connection()
 
             # Create health check
-            health_result = flext_create_health_check(
+            flext_create_health_check(
                 name="postgresql_connection",
                 status="healthy",
                 message=f"Connection successful in {connection_time}ms",
@@ -739,7 +627,7 @@ class DatabaseConnectionService:
 
         except Exception as e:
             # Create failure health check
-            health_result = flext_create_health_check(
+            flext_create_health_check(
                 name="postgresql_connection",
                 status="unhealthy",
                 message=f"Connection failed: {e!s}",
@@ -749,17 +637,8 @@ class DatabaseConnectionService:
 
 ### **Anti-Patterns (Forbidden)**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # ❌ Don't import everything
 from flext_observability import *
@@ -821,17 +700,8 @@ Infrastructure Layer  →  Foundation Layer  →  flext-core
 
 ### **Cross-Cutting Observability Concerns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Handled via decorators and context management
 from flext_observability import correlation_id, flext_monitor_function
@@ -840,7 +710,7 @@ from flext_observability import correlation_id, flext_monitor_function
 @flext_monitor_function("critical_business_operation")
 def process_payment(payment_data: dict) -> p.Result[p.Dict]:
     """Function automatically gets observability patterns."""
-    request_correlation_id = correlation_id()
+    correlation_id()
 
     # Business logic with automatic:
     # - Execution time metrics
@@ -857,17 +727,8 @@ def process_payment(payment_data: dict) -> p.Result[p.Dict]:
 
 ### **Metric Creation Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_core import p, r
 
@@ -876,7 +737,7 @@ from flext_core import p, r
 def create_business_metrics(operation: str, duration: float, success: bool) -> None:
     """Create comprehensive business metrics."""
     # Performance metric
-    duration_result = flext_create_metric(
+    flext_create_metric(
         name=f"{operation}_duration",
         value=duration,
         unit="seconds",
@@ -884,7 +745,7 @@ def create_business_metrics(operation: str, duration: float, success: bool) -> N
     )
 
     # Success/failure metric
-    status_result = flext_create_metric(
+    flext_create_metric(
         name=f"{operation}_status",
         value=1,
         unit=c.Aggregation.COUNT,
@@ -893,7 +754,7 @@ def create_business_metrics(operation: str, duration: float, success: bool) -> N
     )
 
     # Business KPI metric
-    kpi_result = flext_create_metric(
+    flext_create_metric(
         name="business_transactions",
         value=1,
         unit=c.Aggregation.COUNT,
@@ -909,7 +770,7 @@ def create_validated_metric(name: str, value: float) -> p.Result[bool]:
 
     if metric_result.failure:
         # Log metric creation failure
-        log_result = flext_create_log_entry(
+        flext_create_log_entry(
             level="error",
             message=f"Failed to create metric {name}: {metric_result.error}",
             context={"metric_name": name, "metric_value": str(value)},
@@ -921,19 +782,10 @@ def create_validated_metric(name: str, value: float) -> p.Result[bool]:
 
 ### **Distributed Tracing Patterns**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import m, p, r
+from flext_core import p, r
 
 
 # Parent-child trace correlation
@@ -980,19 +832,10 @@ def validate_order_with_trace(
 
 ### **Health Monitoring Patterns**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import m, p, r
+from flext_core import p, r
 
 
 # Comprehensive health monitoring
@@ -1068,17 +911,8 @@ def check_database_health() -> p.Result[FlextHealthCheck]:
 
 ### **Alert Management Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_core import p, r
 
@@ -1118,7 +952,7 @@ def create_business_alert(
         return r[bool].fail(f"Failed to create alert: {alert_result.error}")
 
     # Create alert metric for monitoring
-    alert_metric_result = flext_create_metric(
+    flext_create_metric(
         name="alerts_created",
         value=1,
         unit=c.Aggregation.COUNT,
@@ -1186,22 +1020,13 @@ tests/
 
 ### **r Testing Patterns for Observability**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import flext_create_metric, flext_create_trace
 
 
-def test_metric_creation_success():
+def test_metric_creation_success() -> None:
     """Test successful metric creation."""
     result = flext_create_metric("api_requests", 42.0, c.Aggregation.COUNT)
 
@@ -1212,7 +1037,7 @@ def test_metric_creation_success():
     assert result.error is None
 
 
-def test_metric_creation_failure():
+def test_metric_creation_failure() -> None:
     """Test metric creation validation failure."""
     result = flext_create_metric("", 42.0, c.Aggregation.COUNT)  # Empty name
 
@@ -1221,7 +1046,7 @@ def test_metric_creation_failure():
     assert "Invalid metric name" in result.error
 
 
-def test_observability_chaining():
+def test_observability_chaining() -> None:
     """Test railway-oriented chaining of observability operations."""
 
     def create_observability_data(operation: str) -> p.Result[p.Dict]:
@@ -1240,7 +1065,7 @@ def test_observability_chaining():
     tm.that(result.value["trace"].operation_name, eq="user_login")
 
 
-def test_observability_failure_propagation():
+def test_observability_failure_propagation() -> None:
     """Test failure propagation in observability chains."""
 
     def create_invalid_observability() -> p.Result[p.Dict]:
@@ -1262,17 +1087,8 @@ def test_observability_failure_propagation():
 
 ### **Observability Entity Testing Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from decimal import Decimal
 
@@ -1282,7 +1098,7 @@ from flext_observability import FlextMetric, FlextTrace
 class TestFlextMetric:
     """Test observability metric entity behavior."""
 
-    def test_metric_validation_success(self):
+    def test_metric_validation_success(self) -> None:
         """Test successful metric validation."""
         metric = FlextMetric(
             name="response_time",
@@ -1299,7 +1115,7 @@ class TestFlextMetric:
         tm.that(metric.unit, eq="milliseconds")
         tm.that(metric.tags["service"], eq="api")
 
-    def test_metric_validation_invalid_name(self):
+    def test_metric_validation_invalid_name(self) -> None:
         """Test metric validation with invalid name."""
         metric = FlextMetric(name="", value=100.0, unit=c.Aggregation.COUNT)
 
@@ -1308,7 +1124,7 @@ class TestFlextMetric:
         tm.fail(validation_result)
         assert "Invalid metric name" in validation_result.error
 
-    def test_metric_decimal_value_support(self):
+    def test_metric_decimal_value_support(self) -> None:
         """Test metric with Decimal value for financial precision."""
         metric = FlextMetric(
             name="transaction_amount", value=Decimal("1234.56"), unit="USD"
@@ -1324,7 +1140,7 @@ class TestFlextMetric:
 class TestFlextTrace:
     """Test observability trace entity behavior."""
 
-    def test_trace_creation_with_context(self):
+    def test_trace_creation_with_context(self) -> None:
         """Test trace creation with operation context."""
         trace = FlextTrace(
             operation_name="process_payment",
@@ -1338,7 +1154,7 @@ class TestFlextTrace:
         tm.that(trace.context["amount"], eq="100.00")
         tm.not_none(trace.start_time)
 
-    def test_trace_parent_child_relationship(self):
+    def test_trace_parent_child_relationship(self) -> None:
         """Test parent-child trace relationships."""
         parent_trace = FlextTrace(
             operation_name="api_request", service_name="api-gateway"
@@ -1357,17 +1173,8 @@ class TestFlextTrace:
 
 ### **Service Testing Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from flext_observability import FlextMetricsService, FlextObservabilityMasterFactory
 
@@ -1390,7 +1197,7 @@ def observability_factory():
     return FlextObservabilityMasterFactory()
 
 
-def test_metrics_service_record_metric(metrics_service, observability_factory):
+def test_metrics_service_record_metric(metrics_service, observability_factory) -> None:
     """Test metrics service metric recording."""
     # Create metric using factory
     metric_result = observability_factory.create_metric("test_metric", 100.0, c.Aggregation.COUNT)
@@ -1404,7 +1211,7 @@ def test_metrics_service_record_metric(metrics_service, observability_factory):
     tm.that(record_result.value.value, eq=100.0)
 
 
-def test_metrics_service_prometheus_export(metrics_service, observability_factory):
+def test_metrics_service_prometheus_export(metrics_service, observability_factory) -> None:
     """Test Prometheus format export."""
     # Create and record multiple metrics
     metrics_data = [
@@ -1433,7 +1240,7 @@ def test_metrics_service_prometheus_export(metrics_service, observability_factor
     assert "response_time 250.5" in prometheus_output
 
 
-def test_metrics_service_memory_management(metrics_service, observability_factory):
+def test_metrics_service_memory_management(metrics_service, observability_factory) -> None:
     """Test metrics service memory management."""
     # Create metrics beyond memory limit to test cleanup
     for i in range(1200):  # Exceeds default limit of 1000
@@ -1452,24 +1259,15 @@ def test_metrics_service_memory_management(metrics_service, observability_factor
 
 ### **Monitoring Decorator Testing Patterns**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import time
 
 from flext_observability import flext_monitor_function
 
 
-def test_function_monitoring_decorator():
+def test_function_monitoring_decorator() -> None:
     """Test automatic function monitoring."""
 
     @flext_monitor_function("test_operation")
@@ -1488,13 +1286,14 @@ def test_function_monitoring_decorator():
     # you would check the metrics service or factory for created metrics)
 
 
-def test_function_monitoring_with_exception():
+def test_function_monitoring_with_exception() -> None:
     """Test monitoring decorator with function exceptions."""
 
     @flext_monitor_function("error_prone_operation")
     def failing_function() -> int:
         """Function that raises an exception."""
-        raise ValueError("Test error")
+        msg = "Test error"
+        raise ValueError(msg)
 
     # Execute function and expect exception
     with u.Tests.raises(ValueError, match="Test error"):
@@ -1510,18 +1309,11 @@ def test_function_monitoring_with_exception():
 
 ### **Type Annotation Requirements**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
+import typing
+from collections.abc import Callable
 from decimal import Decimal
 
 from flext_core import p, r, t
@@ -1541,8 +1333,6 @@ def create_business_metric(
 
 
 # ✅ Generic type usage for observability utilities
-import typing
-from collections.abc import Callable
 
 
 def map_observability_result[T, U](
@@ -1574,19 +1364,10 @@ def create_metric(name, value, unit):  # Missing types
 
 ### **Error Handling Standards**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import m, p, r
+from flext_core import p, r
 
 
 # ✅ Always use r for observability error handling
@@ -1630,25 +1411,17 @@ def monitor_business_operation(operation_data: dict) -> p.Result[p.Dict]:
 def create_metric_bad(name: str, value: float) -> FlextMetric:
     """Bad example - raises exceptions."""
     if not name:
-        raise ValueError("Name is required")  # Breaks railway pattern
+        msg = "Name is required"
+        raise ValueError(msg)  # Breaks railway pattern
     return FlextMetric(name=name, value=value)
 ```
 
 ### **Documentation Standards**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import m, p, r
+from flext_core import p, r
 
 
 def create_business_observability_dashboard(
@@ -1750,17 +1523,8 @@ def create_business_observability_dashboard(
 
 ### **Cross-Project Observability Standards**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # ✅ Standard observability imports across ecosystem
 from flext_observability import (
@@ -1848,17 +1612,8 @@ class OracleTrace:  # Use FlextTrace instead
 
 ### **Configuration Integration Across Services**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # ✅ Extend observability configuration patterns
 from flext_core import FlextSettings
@@ -1903,17 +1658,10 @@ class UserService:
 
 ### **Monitoring Integration Patterns**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Sequence
 
 # ✅ Consistent monitoring across ecosystem services
 from flext_observability import flext_monitor_function

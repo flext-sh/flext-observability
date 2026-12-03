@@ -235,17 +235,8 @@ FLEXT Observability integrates with the ecosystem through standardized patterns:
 
 #### **Foundation Integration**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # All services use flext-core patterns
 from flext_observability import FlextMetricsService
@@ -264,17 +255,8 @@ def record_metric_example(container, metric):
 
 #### **Cross-Service Observability**
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Consistent monitoring across all FLEXT projects
 from flext_observability import flext_monitor_function
@@ -304,17 +286,8 @@ flext-observability
 
 ### Factory Pattern Implementation
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextObservabilityMasterFactory:
@@ -332,17 +305,8 @@ class FlextObservabilityMasterFactory:
 
 ### Service Layer Pattern
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class FlextMetricsService:
@@ -363,17 +327,8 @@ class FlextMetricsService:
 
 ### Repository Pattern (Future Implementation)
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from typing import Protocol
 
@@ -448,17 +403,8 @@ class FlextMetricsRepository(Protocol):
 
 ### Integration Hooks
 
-```text
+```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from typing import Protocol
 

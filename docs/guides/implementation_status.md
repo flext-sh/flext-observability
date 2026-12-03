@@ -128,17 +128,9 @@ their scope with the current CI run.
 
 #### **Import Compatibility Issue**
 
-```text
+```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # CURRENT: BROKEN - T not exported from flext-core
 
