@@ -185,7 +185,7 @@ class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
         FlextObservability.update_correlation_id("captured-operation")
         original = OSError(f"storage rejected {redacted_value}")
         tm.ok(
-            u.failure("storage failure", exception=original, payload={"values": [1, 2]})
+            u.error("storage failure", exception=original, payload={"values": [1, 2]})
         )
         record = capture.records[-1]
         tm.ok(record.exception is original)
@@ -248,7 +248,7 @@ class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
             with u.Tests.raises(
                 OSError, match="business operation failed"
             ) as business_caught:
-                u.failure("failed operation", exception=original)
+                u.error("failed operation", exception=original)
             tm.ok(business_caught.value is original)
             tm.ok(original.__context__ is capture.failure)
         else:
