@@ -15,9 +15,11 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from pydantic_settings import SettingsConfigDict
+
 from typing import TYPE_CHECKING, Annotated
 
-from flext_core import FlextSettings, m, SettingsConfigDict
+from flext_core import u, FlextSettings, m
 
 
 class FlextObservabilitySettings(FlextSettings):
