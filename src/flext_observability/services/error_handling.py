@@ -193,7 +193,9 @@ class FlextObservabilityErrorHandling:
             return u.Observability.validated_setting(
                 m.Observability.CooldownInput,
                 {"seconds": seconds},
-            ).map(lambda validated: self._apply_alert_cooldown(validated.seconds))
+            ).map(
+                lambda validated: self._apply_alert_cooldown(validated.seconds),
+            )
 
         def update_escalation_threshold(self, threshold: int) -> p.Result[bool]:
             """Update the threshold for error escalation.
@@ -208,7 +210,9 @@ class FlextObservabilityErrorHandling:
             return u.Observability.validated_setting(
                 m.Observability.ThresholdInput,
                 {"threshold": threshold},
-            ).map(lambda validated: self._apply_escalation_threshold(validated.threshold))
+            ).map(
+                lambda validated: self._apply_escalation_threshold(validated.threshold),
+            )
 
         def _apply_alert_cooldown(self, seconds: float) -> bool:
             self._state.alert_cooldown_sec = seconds
