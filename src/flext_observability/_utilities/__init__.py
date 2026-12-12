@@ -18,18 +18,10 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
-    "FlextObservabilityUtilitiesBase",
-    "FlextObservabilityUtilitiesDomains",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextObservabilityUtilitiesBase": ".base",
+    "FlextObservabilityUtilitiesDomains": ".domains",
+}
+__all__ = ("FlextObservabilityUtilitiesBase", "FlextObservabilityUtilitiesDomains")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextObservabilityUtilitiesBase": ".base",
-        "FlextObservabilityUtilitiesDomains": ".domains",
-    },
-    public_exports=__all__,
-    deferred_members=("FlextObservabilityUtilitiesDomains",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
