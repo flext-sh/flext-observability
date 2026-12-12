@@ -31,7 +31,29 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "ExamplesFlextObservabilityConstants": ".constants",
+    "ExamplesFlextObservabilityModels": ".models",
+    "ExamplesFlextObservabilityProtocols": ".protocols",
+    "ExamplesFlextObservabilityTypes": ".typings",
+    "ExamplesFlextObservabilityUtilities": ".utilities",
+    "c": ".constants",
+    "config": "flext_observability",
+    "d": "flext_observability",
+    "e": "flext_observability",
+    "h": "flext_observability",
+    "m": ".models",
+    "main": "flext_observability",
+    "observability": "flext_observability",
+    "p": ".protocols",
+    "r": "flext_observability",
+    "s": "flext_observability",
+    "settings": "flext_observability",
+    "t": ".typings",
+    "u": ".utilities",
+    "x": "flext_observability",
+}
+__all__ = (
     "ExamplesFlextObservabilityConstants",
     "ExamplesFlextObservabilityModels",
     "ExamplesFlextObservabilityProtocols",
@@ -54,30 +76,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "ExamplesFlextObservabilityConstants": ".constants",
-        "ExamplesFlextObservabilityModels": ".models",
-        "ExamplesFlextObservabilityProtocols": ".protocols",
-        "ExamplesFlextObservabilityTypes": ".typings",
-        "ExamplesFlextObservabilityUtilities": ".utilities",
-        "c": ".constants",
-        "config": "flext_observability",
-        "d": "flext_observability",
-        "e": "flext_observability",
-        "h": "flext_observability",
-        "m": ".models",
-        "main": "flext_observability",
-        "observability": "flext_observability",
-        "p": ".protocols",
-        "r": "flext_observability",
-        "s": "flext_observability",
-        "settings": "flext_observability",
-        "t": ".typings",
-        "u": ".utilities",
-        "x": "flext_observability",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

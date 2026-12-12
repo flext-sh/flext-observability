@@ -16,21 +16,10 @@ if TYPE_CHECKING:
     from flext_observability._models.domains import FlextObservabilityModelsDomains
 
 
-__all__: tuple[str, ...] = (
-    "FlextObservabilityModelsBase",
-    "FlextObservabilityModelsDomains",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextObservabilityModelsBase": ".base",
+    "FlextObservabilityModelsDomains": ".domains",
+}
+__all__ = ("FlextObservabilityModelsBase", "FlextObservabilityModelsDomains")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextObservabilityModelsBase": ".base",
-        "FlextObservabilityModelsDomains": ".domains",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextObservabilityModelsBase",
-        "FlextObservabilityModelsDomains",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
