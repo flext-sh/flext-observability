@@ -16,18 +16,10 @@ if TYPE_CHECKING:
     from flext_observability._typings.domains import FlextObservabilityTypingsDomains
 
 
-__all__: tuple[str, ...] = (
-    "FlextObservabilityTypingsBase",
-    "FlextObservabilityTypingsDomains",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextObservabilityTypingsBase": ".base",
+    "FlextObservabilityTypingsDomains": ".domains",
+}
+__all__ = ("FlextObservabilityTypingsBase", "FlextObservabilityTypingsDomains")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextObservabilityTypingsBase": ".base",
-        "FlextObservabilityTypingsDomains": ".domains",
-    },
-    public_exports=__all__,
-    deferred_members=("FlextObservabilityTypingsDomains",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
