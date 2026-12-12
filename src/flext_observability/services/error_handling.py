@@ -43,18 +43,6 @@ class FlextObservabilityErrorHandling:
 
     logger = u.fetch_logger(__name__)
 
-    @staticmethod
-    def _extract_validation_message(error: t.ValidationError) -> str:
-        errors = error.errors()
-        if not errors:
-            return str(error)
-        message: str = errors[0].get("msg", "Validation failed")
-        prefix = "Value error, "
-        if message.startswith(prefix):
-            stripped: str = message.removeprefix(prefix)
-            return stripped
-        return message
-
     class Handler(s[p.Observability.ErrorEvent]):
         """Error handling and deduplication handler."""
 
@@ -202,19 +190,12 @@ class FlextObservabilityErrorHandling:
                 ``True`` when the cooldown was applied.
 
             """
-            try:
-                validated_seconds = m.Observability.CooldownInput.model_validate(
-                    obj={"seconds": seconds},
-                ).seconds
-            except c.ValidationError as error:
-                return r[bool].fail(
-                    FlextObservabilityErrorHandling._extract_validation_message(error),
-                )
-            self._state.alert_cooldown_sec = validated_seconds
-            FlextObservabilityErrorHandling.logger.debug(
-                f"Alert cooldown set to {validated_seconds}s",
+            return u.Observability.validated_setting(
+                m.Observability.CooldownInput,
+                {"seconds": seconds},
+            ).map(
+                lambda validated: self._apply_alert_cooldown(validated.seconds),
             )
-            return r[bool].ok(value=True)
 
         def update_escalation_threshold(self, threshold: int) -> p.Result[bool]:
             """Update the threshold for error escalation.
@@ -226,19 +207,26 @@ class FlextObservabilityErrorHandling:
                 ``True`` when the threshold was applied.
 
             """
-            try:
-                validated_threshold = m.Observability.ThresholdInput.model_validate(
-                    obj={"threshold": threshold},
-                ).threshold
-            except c.ValidationError as error:
-                return r[bool].fail(
-                    FlextObservabilityErrorHandling._extract_validation_message(error),
-                )
-            self._state.escalation_threshold = validated_threshold
-            FlextObservabilityErrorHandling.logger.debug(
-                f"Escalation threshold set to {validated_threshold}",
+            return u.Observability.validated_setting(
+                m.Observability.ThresholdInput,
+                {"threshold": threshold},
+            ).map(
+                lambda validated: self._apply_escalation_threshold(validated.threshold),
             )
-            return r[bool].ok(value=True)
+
+        def _apply_alert_cooldown(self, seconds: float) -> bool:
+            self._state.alert_cooldown_sec = seconds
+            FlextObservabilityErrorHandling.logger.debug(
+                f"Alert cooldown set to {seconds}s",
+            )
+            return True
+
+        def _apply_escalation_threshold(self, threshold: int) -> bool:
+            self._state.escalation_threshold = threshold
+            FlextObservabilityErrorHandling.logger.debug(
+                f"Escalation threshold set to {threshold}",
+            )
+            return True
 
         def should_alert_for_error(self, error: p.Observability.ErrorEvent) -> bool:
             """Determine whether the error should trigger an alert.

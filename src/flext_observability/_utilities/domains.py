@@ -6,9 +6,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
+
 from flext_cli import r, u
 
 from flext_observability import c, m, p
+
+if TYPE_CHECKING:
+    from flext_observability import t
 
 
 class FlextObservabilityUtilitiesDomains:
@@ -112,6 +118,26 @@ class FlextObservabilityUtilitiesDomains:
             cache_logger_on_first_use=options.cache_logger_on_first_use,
             async_logging=options.async_logging,
         )
+
+    @staticmethod
+    def validated_setting[ModelT: t.BaseModelType](
+        model_cls: type[ModelT],
+        payload: Mapping[str, t.Scalar],
+    ) -> p.Result[ModelT]:
+        """Validate one runtime setting, failing with its first readable message.
+
+        Returns:
+            The validated setting model, or its first validation message.
+
+        """
+        try:
+            return r[ModelT].ok(model_cls.model_validate(payload))
+        except c.ValidationError as error:
+            errors = error.errors()
+            message: str = (
+                errors[0].get("msg", "Validation failed") if errors else str(error)
+            )
+            return r[ModelT].fail(message.removeprefix("Value error, "))
 
     class Performance:
         """Performance tracking helpers."""
