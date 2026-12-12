@@ -36,7 +36,21 @@ if TYPE_CHECKING:
     from flext_observability.services.service import FlextObservabilityServices
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextObservabilityAdvancedContext": ".advanced_context",
+    "FlextObservabilityContext": ".context",
+    "FlextObservabilityCustomMetrics": ".custom_metrics",
+    "FlextObservabilityErrorHandling": ".error_handling",
+    "FlextObservabilityHTTP": ".http_instrumentation",
+    "FlextObservabilityHTTPClient": ".http_client_instrumentation",
+    "FlextObservabilityHealth": ".health",
+    "FlextObservabilityLogging": ".logging_integration",
+    "FlextObservabilityMonitor": ".monitoring",
+    "FlextObservabilityPerformance": ".performance",
+    "FlextObservabilitySampling": ".sampling",
+    "FlextObservabilityServices": ".service",
+}
+__all__ = (
     "FlextObservabilityAdvancedContext",
     "FlextObservabilityContext",
     "FlextObservabilityCustomMetrics",
@@ -51,22 +65,4 @@ __all__: tuple[str, ...] = (
     "FlextObservabilityServices",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextObservabilityAdvancedContext": ".advanced_context",
-        "FlextObservabilityContext": ".context",
-        "FlextObservabilityCustomMetrics": ".custom_metrics",
-        "FlextObservabilityErrorHandling": ".error_handling",
-        "FlextObservabilityHTTP": ".http_instrumentation",
-        "FlextObservabilityHTTPClient": ".http_client_instrumentation",
-        "FlextObservabilityHealth": ".health",
-        "FlextObservabilityLogging": ".logging_integration",
-        "FlextObservabilityMonitor": ".monitoring",
-        "FlextObservabilityPerformance": ".performance",
-        "FlextObservabilitySampling": ".sampling",
-        "FlextObservabilityServices": ".service",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
