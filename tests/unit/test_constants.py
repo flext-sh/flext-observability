@@ -37,6 +37,7 @@ class TestsFlextObservabilityConstantsUnit:
             (_Obs.ErrorSeverity.DEBUG, "debug"),
             (_Obs.ErrorSeverity.CRITICAL, "critical"),
         ],
+        ids=repr,
     )
     def test_strenum_members_carry_stable_string_values(
         member: str,
@@ -66,6 +67,7 @@ class TestsFlextObservabilityConstantsUnit:
             (_Obs.LOG_LEVEL_ERROR, _Obs.ErrorSeverity.ERROR),
             (_Obs.LOG_LEVEL_CRITICAL, _Obs.ErrorSeverity.CRITICAL),
         ],
+        ids=repr,
     )
     def test_flat_alias_stays_consistent_with_its_enum_source(
         alias: str,
