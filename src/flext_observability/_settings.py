@@ -68,8 +68,23 @@ class FlextObservabilitySettings(FlextSettings):
         )
 
 
-settings: FlextObservabilitySettings = FlextObservabilitySettings.fetch_global()
-"""Pre-instantiated project settings singleton —
-``from flext_observability import settings``."""
+if TYPE_CHECKING:
+    settings: FlextObservabilitySettings
+
+
+def __getattr__(name: str) -> FlextObservabilitySettings:
+    """Resolve the settings singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "settings":
+        return FlextObservabilitySettings.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextObservabilitySettings", "settings"]

@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, MutableMapping
 from datetime import datetime
+from threading import RLock
 from typing import TYPE_CHECKING, ClassVar, Self
 from uuid import uuid4
 
@@ -63,6 +64,9 @@ class FlextObservability(
     _container_type: ClassVar[p.ContainerType] = FlextContainer
     logger: p.Logger = u.fetch_logger(__name__)
 
+    _instance: ClassVar[Self | None] = None
+    _lock: ClassVar[RLock] = RLock()
+
     @classmethod
     def fetch_global(cls) -> Self:
         """Return the shared observability facade instance.
@@ -71,7 +75,10 @@ class FlextObservability(
             The shared facade instance.
 
         """
-        return cls()
+        with cls._lock:
+            if not isinstance(cls._instance, cls):
+                cls._instance = cls()
+            return cls._instance
 
     @staticmethod
     def compose_logging(
@@ -418,7 +425,23 @@ class FlextObservability(
             return r[FlextObservability.LogEntry].fail_op("create log entry", e)
 
 
-observability: FlextObservability = FlextObservability.fetch_global()
-"""Module-level MRO facade singleton for the observability namespace."""
+if TYPE_CHECKING:
+    observability: FlextObservability
+
+
+def __getattr__(name: str) -> FlextObservability:
+    """Resolve the observability singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "observability":
+        return FlextObservability.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextObservability", "observability"]
