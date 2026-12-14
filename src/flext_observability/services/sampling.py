@@ -24,10 +24,15 @@ from __future__ import annotations
 
 import random
 from collections.abc import MutableMapping
-from typing import Annotated, ClassVar
+from typing import TYPE_CHECKING, Annotated
 
-from flext_observability import c, m, p, r, u
-from flext_observability.services import FlextObservabilityContext
+import flext_observability
+from flext_observability import c, m, services, u
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
+    from flext_observability import p
 
 
 class FlextObservabilitySampling:
@@ -144,17 +149,17 @@ class FlextObservabilitySampling:
             """
             validated_rate_result = self._validate_rate(rate)
             if validated_rate_result.failure:
-                return r[bool].from_failure(validated_rate_result)
+                return flext_observability.r[bool].from_failure(validated_rate_result)
             validated_rate = validated_rate_result.map_or(None)
             if validated_rate is None:
-                return r[bool].fail(
+                return flext_observability.r[bool].fail(
                     f"Invalid sampling rate: {rate}. Must be between 0.0 and 1.0",
                 )
             self._default_rate = validated_rate
             FlextObservabilitySampling.logger.debug(
                 f"Default sampling rate set to {validated_rate}",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         def _validate_rate(self, rate: float) -> p.Result[float]:
             """Validate sampling rate with canonical Pydantic constraints.
@@ -166,10 +171,10 @@ class FlextObservabilitySampling:
             try:
                 validated_rate = self.RATE_ADAPTER.validate_python(rate)
             except m.ValidationError:
-                return r[float].fail(
+                return flext_observability.r[float].fail(
                     f"Invalid sampling rate: {rate}. Must be between 0.0 and 1.0",
                 )
-            return r[float].ok(validated_rate)
+            return flext_observability.r[float].ok(validated_rate)
 
         def _update_named_rate(
             self,
@@ -187,10 +192,10 @@ class FlextObservabilitySampling:
             """
             validated_rate_result = self._validate_rate(rate)
             if validated_rate_result.failure:
-                return r[bool].from_failure(validated_rate_result)
+                return flext_observability.r[bool].from_failure(validated_rate_result)
             validated_rate = validated_rate_result.map_or(None)
             if validated_rate is None:
-                return r[bool].fail(
+                return flext_observability.r[bool].fail(
                     f"Invalid sampling rate: {rate}. Must be between 0.0 and 1.0",
                 )
             overrides[scope_value] = validated_rate
@@ -198,7 +203,7 @@ class FlextObservabilitySampling:
                 f"Sampling rate for {scope_name} '{scope_value}'"
                 f" set to {validated_rate}",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         def update_environment(self, environment: str) -> p.Result[bool]:
             """Update the current environment for sampling configuration.
@@ -217,7 +222,7 @@ class FlextObservabilitySampling:
             """
             valid_envs = ["development", "staging", "production"]
             if environment not in valid_envs:
-                return r[bool].fail(
+                return flext_observability.r[bool].fail(
                     f"Invalid environment: {environment}. Must be one of {valid_envs}",
                 )
             self._environment = environment
@@ -226,7 +231,7 @@ class FlextObservabilitySampling:
                 f"Sampling environment set to {environment}"
                 f" (rate: {self._default_rate})",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         def update_operation_rate(self, operation: str, rate: float) -> p.Result[bool]:
             """Update the sampling rate for a specific operation.
@@ -303,7 +308,7 @@ class FlextObservabilitySampling:
             if sampling_rate <= 0.0:
                 return False
             try:
-                correlation_id = FlextObservabilityContext.correlation_id()
+                correlation_id = services.FlextObservabilityContext.correlation_id()
                 hash_val = hash(correlation_id) % 100
                 return hash_val / 100 < sampling_rate
             except c.EXC_MAPPING_TYPE:

@@ -22,9 +22,13 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import time
+from typing import TYPE_CHECKING
 
-from flext_observability import c, m, p, r, s, t, u
-from flext_observability.services import FlextObservabilityContext
+import flext_observability
+from flext_observability import p, s, services, u
+
+if TYPE_CHECKING:
+    from flext_observability import t
 
 
 class FlextObservabilityErrorHandling:
@@ -57,7 +61,7 @@ class FlextObservabilityErrorHandling:
                 runtime_settings=runtime_settings,
                 initial_context=initial_context,
             )
-            self._state = m.Observability.ErrorHandlingState()
+            self._state = flext_observability.m.Observability.ErrorHandlingState()
 
         def clear_error_counts(
             self,
@@ -83,7 +87,7 @@ class FlextObservabilityErrorHandling:
                 FlextObservabilityErrorHandling.logger.debug("Error counts cleared")
                 return True
 
-            return r[bool].create_from_callable(operation)
+            return flext_observability.r[bool].create_from_callable(operation)
 
         def resolve_error_count(self, fingerprint: str) -> int:
             """Resolve the count of errors with a given fingerprint.
@@ -111,18 +115,18 @@ class FlextObservabilityErrorHandling:
                 Escalated severity for the error.
 
             """
-            error = m.Observability.ErrorEvent.model_validate(
+            error = flext_observability.m.Observability.ErrorEvent.model_validate(
                 error, from_attributes=True
             )
             if not error.fingerprint:
                 error = error.calculate_fingerprint()
             count = self._state.error_counts.get(error.fingerprint, 0)
             if count >= self._state.escalation_threshold * 3:
-                return c.Observability.ErrorSeverity.CRITICAL
+                return flext_observability.c.Observability.ErrorSeverity.CRITICAL
             if count >= self._state.escalation_threshold * 2:
-                return c.Observability.ErrorSeverity.ERROR
+                return flext_observability.c.Observability.ErrorSeverity.ERROR
             if count >= self._state.escalation_threshold:
-                return c.Observability.ErrorSeverity.WARNING
+                return flext_observability.c.Observability.ErrorSeverity.WARNING
             return error.severity
 
         def record_alert_sent(self, error: p.Observability.ErrorEvent) -> None:
@@ -132,7 +136,7 @@ class FlextObservabilityErrorHandling:
                 error: Error the alert was sent for.
 
             """
-            error = m.Observability.ErrorEvent.model_validate(
+            error = flext_observability.m.Observability.ErrorEvent.model_validate(
                 error, from_attributes=True
             )
             if not error.fingerprint:
@@ -160,16 +164,21 @@ class FlextObservabilityErrorHandling:
             """
 
             def operation() -> p.Observability.ErrorEvent:
-                observed = m.Observability.ErrorEvent.model_validate(
-                    error,
-                    from_attributes=True,
+                observed = (
+                    flext_observability.m.Observability.ErrorEvent.model_validate(
+                        error,
+                        from_attributes=True,
+                    )
                 )
                 current_error = observed.calculate_fingerprint()
-                if c.ContextKey.CORRELATION_ID not in observed.model_fields_set:
+                if (
+                    flext_observability.c.ContextKey.CORRELATION_ID
+                    not in observed.model_fields_set
+                ):
                     current_error = current_error.model_copy(
                         update={
-                            c.ContextKey.CORRELATION_ID: (
-                                FlextObservabilityContext.correlation_id()
+                            flext_observability.c.ContextKey.CORRELATION_ID: (
+                                services.FlextObservabilityContext.correlation_id()
                             ),
                         },
                     )
@@ -178,7 +187,9 @@ class FlextObservabilityErrorHandling:
                 )
                 return current_error
 
-            return r[p.Observability.ErrorEvent].create_from_callable(operation)
+            return flext_observability.r[
+                p.Observability.ErrorEvent
+            ].create_from_callable(operation)
 
         def update_alert_cooldown(self, seconds: float) -> p.Result[bool]:
             """Update the minimum seconds between alerts for the same error.
@@ -191,7 +202,7 @@ class FlextObservabilityErrorHandling:
 
             """
             return u.Observability.validated_setting(
-                m.Observability.CooldownInput,
+                flext_observability.m.Observability.CooldownInput,
                 {"seconds": seconds},
             ).map(
                 lambda validated: self._apply_alert_cooldown(validated.seconds),
@@ -208,7 +219,7 @@ class FlextObservabilityErrorHandling:
 
             """
             return u.Observability.validated_setting(
-                m.Observability.ThresholdInput,
+                flext_observability.m.Observability.ThresholdInput,
                 {"threshold": threshold},
             ).map(
                 lambda validated: self._apply_escalation_threshold(validated.threshold),
@@ -243,12 +254,15 @@ class FlextObservabilityErrorHandling:
                 - Respects severity level
 
             """
-            error = m.Observability.ErrorEvent.model_validate(
+            error = flext_observability.m.Observability.ErrorEvent.model_validate(
                 error, from_attributes=True
             )
             if not error.fingerprint:
                 error = error.calculate_fingerprint()
-            if error.severity == c.Observability.ErrorSeverity.CRITICAL:
+            if (
+                error.severity
+                == flext_observability.c.Observability.ErrorSeverity.CRITICAL
+            ):
                 return True
             last_alert = self._state.last_alert_time.get(error.fingerprint, 0)
             if time.time() - last_alert < self._state.alert_cooldown_sec:

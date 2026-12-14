@@ -22,8 +22,9 @@ from datetime import datetime
 
 from flext_core import FlextContainer
 
+import tests
 from flext_observability import FlextObservability
-from tests import c, p, tm
+from tests import p
 
 
 class TestsFlextObservabilityFactory:
@@ -36,13 +37,13 @@ class TestsFlextObservabilityFactory:
         """The container supplied at construction is the one the facade exposes."""
         container = FlextContainer()
         facade = FlextObservability(container)
-        tm.ok(facade.container is container)
+        tests.tm.ok(facade.container is container)
 
     @staticmethod
     def test_facade_constructs_with_default_container() -> None:
         """Constructing without a container still yields a usable facade."""
         facade = FlextObservability()
-        tm.that(facade.container, none=False)
+        tests.tm.that(facade.container, none=False)
 
     # -- metric ------------------------------------------------------------
 
@@ -50,31 +51,31 @@ class TestsFlextObservabilityFactory:
     def test_flext_metric_returns_metric_with_public_fields() -> None:
         """A valid metric request succeeds and echoes name, value and unit."""
         result = FlextObservability().flext_metric(
-            "test_metric", 42.5, c.MetricType.GAUGE
+            "test_metric", 42.5, tests.c.MetricType.GAUGE
         )
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metric = result.value
-        tm.that(metric.name, eq="test_metric")
-        tm.that(abs(metric.value - 42.5), lt=1e-9)
-        tm.that(metric.unit, eq=c.MetricType.GAUGE)
+        tests.tm.that(metric.name, eq="test_metric")
+        tests.tm.that(abs(metric.value - 42.5), lt=1e-9)
+        tests.tm.that(metric.unit, eq=tests.c.MetricType.GAUGE)
 
     @staticmethod
     def test_flext_metric_defaults_unit_to_count() -> None:
         """Omitting the unit produces the canonical default unit."""
         result = FlextObservability().flext_metric("cpu_usage", 85.2)
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metric = result.value
-        tm.that(metric.name, eq="cpu_usage")
-        tm.that(abs(metric.value - 85.2), lt=1e-9)
-        tm.that(metric.unit, eq=c.Aggregation.COUNT)
+        tests.tm.that(metric.name, eq="cpu_usage")
+        tests.tm.that(abs(metric.value - 85.2), lt=1e-9)
+        tests.tm.that(metric.unit, eq=tests.c.Aggregation.COUNT)
 
     @staticmethod
     def test_flext_metric_empty_name_fails_with_message() -> None:
         """An empty metric name is rejected as a failure result, not a raise."""
         result = FlextObservability().flext_metric("", 10.0)
-        tm.ok(result.failure)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="must be non-empty string")
+        tests.tm.ok(result.failure)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="must be non-empty string")
 
     @staticmethod
     def test_flext_metric_repeatable_with_distinct_identity() -> None:
@@ -82,9 +83,9 @@ class TestsFlextObservabilityFactory:
         facade = FlextObservability()
         first = facade.flext_metric("cpu", 50.0).value
         second = facade.flext_metric("cpu", 50.0).value
-        tm.that(first.name, eq=second.name)
-        tm.that(abs(first.value - second.value), lt=1e-9)
-        tm.ok(first.unique_id != second.unique_id)
+        tests.tm.that(first.name, eq=second.name)
+        tests.tm.that(abs(first.value - second.value), lt=1e-9)
+        tests.tm.ok(first.unique_id != second.unique_id)
 
     # -- log ---------------------------------------------------------------
 
@@ -92,16 +93,16 @@ class TestsFlextObservabilityFactory:
     def test_flext_log_entry_creates_entry_with_message() -> None:
         """A valid log message produces a log entry echoing the message."""
         result = FlextObservability().flext_log_entry("hello world")
-        tm.ok(result.success)
-        tm.that(result.value.message, eq="hello world")
+        tests.tm.ok(result.success)
+        tests.tm.that(result.value.message, eq="hello world")
 
     @staticmethod
     def test_flext_log_entry_empty_message_fails_with_message() -> None:
         """An empty log message is rejected before model construction."""
         result = FlextObservability().flext_log_entry("")
-        tm.ok(result.failure)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="Log message cannot be empty")
+        tests.tm.ok(result.failure)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="Log message cannot be empty")
 
     # -- alert -------------------------------------------------------------
 
@@ -113,11 +114,11 @@ class TestsFlextObservabilityFactory:
             message="Critical error detected",
             severity="critical",
         )
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         alert = result.value
-        tm.that(alert.title, eq="Alert: monitoring")
-        tm.that(alert.message, eq="Critical error detected")
-        tm.that(alert.severity, eq="critical")
+        tests.tm.that(alert.title, eq="Alert: monitoring")
+        tests.tm.that(alert.message, eq="Critical error detected")
+        tests.tm.that(alert.severity, eq="critical")
 
     # -- trace -------------------------------------------------------------
 
@@ -125,27 +126,27 @@ class TestsFlextObservabilityFactory:
     def test_flext_trace_returns_named_trace_with_id() -> None:
         """A trace request succeeds with the operation name and a non-empty id."""
         result = FlextObservability().flext_trace("user_authentication")
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         trace = result.value
-        tm.that(trace.name, eq="user_authentication")
-        tm.that(trace.trace_id, ne="")
+        tests.tm.that(trace.name, eq="user_authentication")
+        tests.tm.that(trace.trace_id, ne="")
 
     @staticmethod
     def test_flext_trace_preserves_explicit_trace_id() -> None:
         """An explicit trace_id is preserved on the produced trace."""
         result = FlextObservability().flext_trace("api_request", trace_id="trace-123")
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         trace = result.value
-        tm.that(trace.name, eq="api_request")
-        tm.that(trace.trace_id, eq="trace-123")
+        tests.tm.that(trace.name, eq="api_request")
+        tests.tm.that(trace.trace_id, eq="trace-123")
 
     @staticmethod
     def test_flext_trace_empty_name_fails_with_message() -> None:
         """An empty trace name is rejected as a failure result."""
         result = FlextObservability().flext_trace("")
-        tm.ok(result.failure)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="must be non-empty string")
+        tests.tm.ok(result.failure)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="must be non-empty string")
 
     # -- health ------------------------------------------------------------
 
@@ -154,20 +155,20 @@ class TestsFlextObservabilityFactory:
         """A health check request succeeds with the component and status."""
         result = FlextObservability().flext_health_check(
             "database",
-            c.Observability.HealthStatus.HEALTHY,
+            tests.c.Observability.HealthStatus.HEALTHY,
         )
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         health = result.value
-        tm.that(health.component, eq="database")
-        tm.that(health.status, eq="healthy")
+        tests.tm.that(health.component, eq="database")
+        tests.tm.that(health.status, eq="healthy")
 
     @staticmethod
     def test_flext_health_check_empty_component_fails_with_message() -> None:
         """An empty component name is rejected as a failure result."""
         result = FlextObservability().flext_health_check("")
-        tm.ok(result.failure)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="Component name cannot be empty")
+        tests.tm.ok(result.failure)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="Component name cannot be empty")
 
     # -- cross-entity invariants -------------------------------------------
 
@@ -177,11 +178,11 @@ class TestsFlextObservabilityFactory:
         result: p.Result[FlextObservability.Metric] = FlextObservability().flext_metric(
             "request_count",
             100.0,
-            c.MetricType.COUNTER,
+            tests.c.MetricType.COUNTER,
         )
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         created_at = result.value.model_dump()["created_at"]
-        tm.that(created_at, is_=datetime)
+        tests.tm.that(created_at, is_=datetime)
 
     @staticmethod
     def test_invalid_metric_input_returns_failure_with_expected_message() -> None:
@@ -190,6 +191,6 @@ class TestsFlextObservabilityFactory:
             "",
             10.0,
         )
-        tm.ok(result.failure)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="must be non-empty string")
+        tests.tm.ok(result.failure)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="must be non-empty string")

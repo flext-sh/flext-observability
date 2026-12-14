@@ -21,10 +21,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableMapping
-from typing import ClassVar
+from collections.abc import MutableMapping
+from typing import TYPE_CHECKING
 
-from flext_observability import c, e, m, p, r, t, u
+import flext_observability
+from flext_observability import p, t, u
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from typing import ClassVar
 
 
 class FlextObservabilityAdvancedContext:
@@ -78,9 +83,11 @@ class FlextObservabilityAdvancedContext:
                 self._baggage.clear()
                 self._request_id = ""
                 FlextObservabilityAdvancedContext.logger.debug("Context cleared")
-                return r[bool].ok(value=True)
-            except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("clear context", exc, result_type=r[bool])
+                return flext_observability.r[bool].ok(value=True)
+            except flext_observability.c.EXC_MAPPING_TYPE as exc:
+                return flext_observability.e.fail_operation(
+                    "clear context", exc, result_type=flext_observability.r[bool]
+                )
 
         @property
         def baggage(self) -> Mapping[str, str]:
@@ -145,9 +152,11 @@ class FlextObservabilityAdvancedContext:
                 self._metadata.update(other.metadata)
                 self._baggage.update(other.baggage)
                 FlextObservabilityAdvancedContext.logger.debug("Context merged")
-                return r[bool].ok(value=True)
-            except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("merge context", exc, result_type=r[bool])
+                return flext_observability.r[bool].ok(value=True)
+            except flext_observability.c.EXC_MAPPING_TYPE as exc:
+                return flext_observability.e.fail_operation(
+                    "merge context", exc, result_type=flext_observability.r[bool]
+                )
 
         def restore(self, snapshot: p.Observability.ContextSnapshot) -> p.Result[bool]:
             """Restore context from snapshot.
@@ -169,9 +178,11 @@ class FlextObservabilityAdvancedContext:
                 FlextObservabilityAdvancedContext.logger.debug(
                     "Context restored from snapshot",
                 )
-                return r[bool].ok(value=True)
-            except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("restore context", exc, result_type=r[bool])
+                return flext_observability.r[bool].ok(value=True)
+            except flext_observability.c.EXC_MAPPING_TYPE as exc:
+                return flext_observability.e.fail_operation(
+                    "restore context", exc, result_type=flext_observability.r[bool]
+                )
 
         def update_baggage(self, key: str, value: str) -> p.Result[bool]:
             """Update a baggage item (W3C Baggage API).
@@ -187,9 +198,11 @@ class FlextObservabilityAdvancedContext:
             try:
                 self._baggage[key] = value
                 FlextObservabilityAdvancedContext.logger.debug(f"Baggage set: {key}")
-                return r[bool].ok(value=True)
-            except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("set baggage", exc, result_type=r[bool])
+                return flext_observability.r[bool].ok(value=True)
+            except flext_observability.c.EXC_MAPPING_TYPE as exc:
+                return flext_observability.e.fail_operation(
+                    "set baggage", exc, result_type=flext_observability.r[bool]
+                )
 
         def update_metadata(self, key: str, value: t.Scalar) -> p.Result[bool]:
             """Update request-local metadata.
@@ -211,12 +224,12 @@ class FlextObservabilityAdvancedContext:
                 u.scalar_adapter().validate_python(value)
                 self._metadata[key] = value
                 FlextObservabilityAdvancedContext.logger.debug(f"Metadata set: {key}")
-                return r[bool].ok(value=True)
-            except c.EXC_TYPE_VALIDATION as exc:
-                return e.fail_validation(
+                return flext_observability.r[bool].ok(value=True)
+            except flext_observability.c.EXC_TYPE_VALIDATION as exc:
+                return flext_observability.e.fail_validation(
                     "Metadata value not JSON serializable",
                     error=exc,
-                    result_type=r[bool],
+                    result_type=flext_observability.r[bool],
                 )
 
         def snapshot(
@@ -236,7 +249,7 @@ class FlextObservabilityAdvancedContext:
                 ContextSnapshot - Context snapshot for later restoration
 
             """
-            return m.Observability.ContextSnapshot(
+            return flext_observability.m.Observability.ContextSnapshot(
                 correlation_id=correlation_id,
                 trace_id=trace_id,
                 span_id=span_id,

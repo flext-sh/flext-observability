@@ -7,10 +7,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
 from flext_core import FlextContainer
 
-from flext_observability import FlextObservability, __version__, __version_info__
-from tests import c, tm
+import flext_observability
+import tests
+from flext_observability import FlextObservability
+from tests import c
 
 flext_alert = FlextObservability.flext_alert
 flext_health_check = FlextObservability.flext_health_check
@@ -24,24 +27,24 @@ class TestsFlextObservabilityInit:
     @staticmethod
     def test_version_is_non_empty_string() -> None:
         """__version__ is a non-empty version string."""
-        tm.that(__version__, is_=str)
-        tm.ok(bool(__version__))
+        tests.tm.that(flext_observability.__version__, is_=str)
+        tests.tm.ok(bool(flext_observability.__version__))
 
     @staticmethod
     def test_version_info_is_tuple_with_at_least_three_parts() -> None:
         """__version_info__ exposes at least major/minor/patch."""
         minimum_semver_parts = 3
-        tm.that(__version_info__, is_=tuple)
-        tm.ok(len(__version_info__) >= minimum_semver_parts)
+        tests.tm.that(flext_observability.__version_info__, is_=tuple)
+        tests.tm.ok(len(flext_observability.__version_info__) >= minimum_semver_parts)
 
     @staticmethod
     def test_core_reexports_are_usable() -> None:
         """flext-core primitives are re-exported and usable through the package."""
-        tm.ok(callable(FlextContainer))
-        tm.that(c, none=False)
+        tests.tm.ok(callable(FlextContainer))
+        tests.tm.that(c, none=False)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name", "value", "unit"),
         [
             ("requests", 1.0, c.Aggregation.COUNT),
@@ -57,60 +60,62 @@ class TestsFlextObservabilityInit:
         """flext_metric succeeds and exposes the supplied fields on the entity."""
         result = flext_metric(name, value, unit)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         metric = result.value
-        tm.that(metric.name, eq=name)
-        tm.that(metric.value, eq=value)
-        tm.that(metric.unit, eq=unit)
+        tests.tm.that(metric.name, eq=name)
+        tests.tm.that(metric.value, eq=value)
+        tests.tm.that(metric.unit, eq=unit)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(("name", "value"), [("", 1.0), ("valid", float("nan"))])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("name", "value"), [("", 1.0), ("valid", float("nan"))]
+    )
     def test_flext_metric_fails_on_invalid_input(name: str, value: float) -> None:
         """flext_metric reports failure with an error for invalid inputs."""
         result = flext_metric(name, value)
 
-        tm.fail(result.success)
-        tm.ok(bool(result.error))
+        tests.tm.fail(result.success)
+        tests.tm.ok(bool(result.error))
 
     @staticmethod
     def test_flext_trace_generates_trace_id_when_absent() -> None:
         """flext_trace succeeds and synthesizes a non-empty trace id."""
         result = flext_trace("checkout")
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         trace = result.value
-        tm.that(trace.name, eq="checkout")
-        tm.ok(bool(trace.trace_id))
+        tests.tm.that(trace.name, eq="checkout")
+        tests.tm.ok(bool(trace.trace_id))
 
     @staticmethod
     def test_flext_trace_preserves_explicit_trace_id() -> None:
         """A caller-supplied trace id is retained on the entity."""
         result = flext_trace("checkout", trace_id="trace-123")
 
-        tm.ok(result.success)
-        tm.that(result.value.trace_id, eq="trace-123")
+        tests.tm.ok(result.success)
+        tests.tm.that(result.value.trace_id, eq="trace-123")
 
     @staticmethod
     def test_flext_trace_fails_on_empty_name() -> None:
         """flext_trace rejects an empty name with a failure result."""
         result = flext_trace("")
 
-        tm.fail(result.success)
-        tm.ok(bool(result.error))
+        tests.tm.fail(result.success)
+        tests.tm.ok(bool(result.error))
 
     @staticmethod
     def test_flext_alert_applies_defaults_and_provided_fields() -> None:
         """flext_alert builds an alert with supplied title/message and defaults."""
         result = flext_alert(title="Disk full", message="Root volume at 95%")
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         alert = result.value
-        tm.that(alert.title, eq="Disk full")
-        tm.that(alert.message, eq="Root volume at 95%")
-        tm.ok(bool(alert.severity))
+        tests.tm.that(alert.title, eq="Disk full")
+        tests.tm.that(alert.message, eq="Root volume at 95%")
+        tests.tm.ok(bool(alert.severity))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "status",
         [
             c.Observability.HealthStatus.HEALTHY,
@@ -124,18 +129,18 @@ class TestsFlextObservabilityInit:
         """flext_health_check echoes the component and status on the entity."""
         result = flext_health_check("flext-observability", status)
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         health = result.value
-        tm.that(health.component, eq="flext-observability")
-        tm.that(health.status, eq=status.value)
+        tests.tm.that(health.component, eq="flext-observability")
+        tests.tm.that(health.status, eq=status.value)
 
     @staticmethod
     def test_flext_health_check_fails_on_empty_component() -> None:
         """flext_health_check rejects an empty component name."""
         result = flext_health_check("")
 
-        tm.fail(result.success)
-        tm.ok(bool(result.error))
+        tests.tm.fail(result.success)
+        tests.tm.ok(bool(result.error))
 
     @staticmethod
     def test_active_registry_is_a_stable_singleton() -> None:
@@ -143,4 +148,4 @@ class TestsFlextObservabilityInit:
         first = FlextObservability.active_registry()
         second = FlextObservability.active_registry()
 
-        tm.ok(first is second)
+        tests.tm.ok(first is second)

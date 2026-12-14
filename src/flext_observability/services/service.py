@@ -11,11 +11,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
 from flext_core import FlextContainer
 
-from flext_observability import c, m, p, r, t, u
+import flext_observability
+from flext_observability import p, t
+
+if TYPE_CHECKING:
+    from typing import ClassVar
 
 
 class FlextObservabilityServices:
@@ -33,7 +37,7 @@ class FlextObservabilityServices:
         """Initialize with FLEXT core components."""
         super().__init__()
         self._container = self._container_type.shared()
-        self.logger = u.fetch_logger(__name__)
+        self.logger = flext_observability.u.fetch_logger(__name__)
 
     @property
     def container(self) -> p.Container:
@@ -57,7 +61,9 @@ class FlextObservabilityServices:
             "create_alert not implemented in generic service",
             requested_keys=requested_keys,
         )
-        return r[p.Dict].fail("Alert creation not implemented in generic service")
+        return flext_observability.r[p.Dict].fail(
+            "Alert creation not implemented in generic service"
+        )
 
     @staticmethod
     def metrics_summary() -> p.Result[p.Dict]:
@@ -67,7 +73,9 @@ class FlextObservabilityServices:
             The resulting ``p.Result[p.Dict]``.
 
         """
-        return r[p.Dict].fail("Metrics summary not implemented in generic service")
+        return flext_observability.r[p.Dict].fail(
+            "Metrics summary not implemented in generic service"
+        )
 
     @staticmethod
     def status() -> p.Result[p.Dict]:
@@ -84,15 +92,15 @@ class FlextObservabilityServices:
                 "timestamp": "now",
                 "version": "generic",
             }
-            status_result = m.Dict({
+            status_result = flext_observability.m.Dict({
                 "service": status["service"],
                 "status": status["status"],
                 "timestamp": status["timestamp"],
                 "version": status["version"],
             })
-            return r[p.Dict].ok(status_result)
-        except c.EXC_MAPPING_TYPE as e:
-            return r[p.Dict].fail_op("Status check", e)
+            return flext_observability.r[p.Dict].ok(status_result)
+        except flext_observability.c.EXC_MAPPING_TYPE as e:
+            return flext_observability.r[p.Dict].fail_op("Status check", e)
 
     @staticmethod
     def process_entry(entry_data: p.Dict) -> p.Result[p.Dict]:
@@ -104,13 +112,13 @@ class FlextObservabilityServices:
         """
         try:
             if not entry_data:
-                return r[p.Dict].fail("Entry data required")
+                return flext_observability.r[p.Dict].fail("Entry data required")
             processed = entry_data.model_copy(deep=True)
             processed["processed_at"] = "now"
             processed["processor"] = "flext_observability"
-            return r[p.Dict].ok(processed)
-        except c.EXC_MAPPING_TYPE as e:
-            return r[p.Dict].fail_op("Entry processing", e)
+            return flext_observability.r[p.Dict].ok(processed)
+        except flext_observability.c.EXC_MAPPING_TYPE as e:
+            return flext_observability.r[p.Dict].fail_op("Entry processing", e)
 
 
 __all__: list[str] = ["FlextObservabilityServices"]

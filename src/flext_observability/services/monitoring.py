@@ -8,13 +8,16 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Sequence
-from typing import ClassVar, override
+from typing import TYPE_CHECKING, override
 from uuid import uuid4
 
 from flext_core import FlextContainer
 
-from flext_observability import c, m, p, r, settings, t, u
-from flext_observability.services import FlextObservabilityServices
+import flext_observability
+from flext_observability import c, m, p, services, t, u
+
+if TYPE_CHECKING:
+    from typing import ClassVar
 
 
 class FlextObservabilityMonitor:
@@ -206,7 +209,7 @@ class FlextObservabilityMonitor:
         """
         try:
             if not self._observability_service:
-                return r[t.Observability.HealthMetricsDict].fail_op(
+                return flext_observability.r[t.Observability.HealthMetricsDict].fail_op(
                     "resolve health status",
                     "Observability service not available",
                 )
@@ -222,9 +225,11 @@ class FlextObservabilityMonitor:
                 "services_initialized": self._initialized,
                 "monitoring_active": self._running,
             }
-            return r[t.Observability.HealthMetricsDict].ok(health_data)
+            return flext_observability.r[t.Observability.HealthMetricsDict].ok(
+                health_data
+            )
         except c.EXC_BASIC_TYPE as e:
-            return r[t.Observability.HealthMetricsDict].fail_op(
+            return flext_observability.r[t.Observability.HealthMetricsDict].fail_op(
                 "resolve health status",
                 e,
             )
@@ -237,15 +242,15 @@ class FlextObservabilityMonitor:
 
         """
         if not self._metrics_service:
-            return r[p.Dict].fail_op(
+            return flext_observability.r[p.Dict].fail_op(
                 "resolve metrics summary",
                 "Metrics service not available",
             )
         result = self._metrics_service.metrics_summary()
         return (
-            r[p.Dict].ok(result.value)
+            flext_observability.r[p.Dict].ok(result.value)
             if result.success
-            else r[p.Dict].fail_op(
+            else flext_observability.r[p.Dict].fail_op(
                 "resolve metrics summary",
                 result.error or "Metrics summary failed",
             )
@@ -259,11 +264,11 @@ class FlextObservabilityMonitor:
 
         """
         if self._initialized:
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         try:
             return self._initialize_observability_services()
         except c.EXC_BASIC_TYPE as e:
-            return r[bool].fail_op("initialize observability", e)
+            return flext_observability.r[bool].fail_op("initialize observability", e)
 
     def _initialize_observability_services(self) -> p.Result[bool]:
         """Initialize observability service dependencies.
@@ -274,7 +279,7 @@ class FlextObservabilityMonitor:
         """
         service_result = self._create_observability_service()
         if service_result.failure:
-            return r[bool].fail_op(
+            return flext_observability.r[bool].fail_op(
                 "initialize observability",
                 service_result.error or "Service creation failed",
             )
@@ -283,7 +288,7 @@ class FlextObservabilityMonitor:
         self._health_service = self._observability_service
         self._initialized = True
         self.logger.info("Observability monitor initialized successfully")
-        return r[bool].ok(value=True)
+        return flext_observability.r[bool].ok(value=True)
 
     @staticmethod
     def _create_observability_service() -> p.Result[
@@ -296,11 +301,11 @@ class FlextObservabilityMonitor:
 
         """
         try:
-            return r[p.Observability.ObservabilityService].ok(
-                FlextObservabilityServices(),
+            return flext_observability.r[p.Observability.ObservabilityService].ok(
+                services.FlextObservabilityServices(),
             )
         except c.EXC_MAPPING_TYPE as e:
-            return r[p.Observability.ObservabilityService].fail_op(
+            return flext_observability.r[p.Observability.ObservabilityService].fail_op(
                 "create observability service",
                 e,
             )
@@ -333,7 +338,7 @@ class FlextObservabilityMonitor:
         try:
             return self._record_metric_entry(name, value, metric_type)
         except c.EXC_BASIC_TYPE as e:
-            return r[bool].fail_op("record metric", e)
+            return flext_observability.r[bool].fail_op("record metric", e)
 
     def _record_metric_entry(
         self,
@@ -347,17 +352,17 @@ class FlextObservabilityMonitor:
             The resulting ``p.Result[bool]``.
 
         """
-        if not settings.Observability.metrics_enabled:
+        if not flext_observability.settings.Observability.metrics_enabled:
             self.logger.debug("Metrics recording disabled in configuration")
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         metric_result = self._build_metric_entry(name, value, metric_type)
         if metric_result.failure:
-            return r[bool].fail_op(
+            return flext_observability.r[bool].fail_op(
                 "record metric",
                 metric_result.error or "Failed to create metric",
             )
         self.logger.debug("Recorded metric: %s=%s (%s)", name, value, metric_type)
-        return r[bool].ok(value=True)
+        return flext_observability.r[bool].ok(value=True)
 
     @staticmethod
     def _build_metric_entry(
@@ -372,7 +377,7 @@ class FlextObservabilityMonitor:
 
         """
         try:
-            return r[p.Observability.MetricEntry].ok(
+            return flext_observability.r[p.Observability.MetricEntry].ok(
                 m.Observability.MetricEntry(
                     metric_id=str(uuid4()),
                     name=name,
@@ -383,7 +388,9 @@ class FlextObservabilityMonitor:
                 ),
             )
         except c.EXC_MAPPING_TYPE as e:
-            return r[p.Observability.MetricEntry].fail_op("build metric entry", e)
+            return flext_observability.r[p.Observability.MetricEntry].fail_op(
+                "build metric entry", e
+            )
 
     def flext_start_monitoring(self) -> p.Result[bool]:
         """Start real observability monitoring with service coordination.
@@ -393,16 +400,18 @@ class FlextObservabilityMonitor:
 
         """
         if not self._initialized:
-            return r[bool].fail_op("start monitoring", "Monitor not initialized")
+            return flext_observability.r[bool].fail_op(
+                "start monitoring", "Monitor not initialized"
+            )
         if self._running:
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         try:
             self.logger.info("Starting real observability monitoring")
             self._running = True
             self._monitor_start_time = time.time()
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         except c.EXC_BASIC_TYPE as e:
-            return r[bool].fail_op("start monitoring", e)
+            return flext_observability.r[bool].fail_op("start monitoring", e)
 
     def flext_stop_monitoring(self) -> p.Result[bool]:
         """Stop observability monitoring with graceful service shutdown.
@@ -412,13 +421,13 @@ class FlextObservabilityMonitor:
 
         """
         if not self._running:
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         try:
             self.logger.info("Stopping observability monitoring")
             self._running = False
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         except c.EXC_BASIC_TYPE as e:
-            return r[bool].fail_op("stop monitoring", e)
+            return flext_observability.r[bool].fail_op("stop monitoring", e)
 
     @property
     def observability_service(self) -> p.Observability.ObservabilityService | None:

@@ -21,10 +21,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableMapping, Sequence
-from typing import ClassVar
+from collections.abc import MutableMapping
+from typing import TYPE_CHECKING
 
-from flext_observability import c, e, m, p, r, t, u
+import flext_observability
+from flext_observability import c, m, t, u
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from typing import ClassVar
+
+    from flext_observability import p
 
 
 class FlextObservabilityCustomMetrics:
@@ -90,7 +97,9 @@ class FlextObservabilityCustomMetrics:
             try:
                 return self._clear_metrics(namespace)
             except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("clear metrics", exc, result_type=r[bool])
+                return flext_observability.e.fail_operation(
+                    "clear metrics", exc, result_type=flext_observability.r[bool]
+                )
 
         def _clear_metrics(self, namespace: str | None) -> p.Result[bool]:
             """Clear metrics for one namespace or the complete registry.
@@ -110,7 +119,7 @@ class FlextObservabilityCustomMetrics:
             FlextObservabilityCustomMetrics.logger.debug(
                 f"Metrics cleared: {namespace or 'all'}",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         def resolve_metrics(self, namespace: str | None = None) -> p.Dict:
             """Resolve all registered metrics.
@@ -243,7 +252,9 @@ class FlextObservabilityCustomMetrics:
                     namespace=namespace,
                 )
             except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation("Metric registration", exc, result_type=r[bool])
+                return flext_observability.e.fail_operation(
+                    "Metric registration", exc, result_type=flext_observability.r[bool]
+                )
 
         def _register_metric_definition(
             self,
@@ -266,18 +277,18 @@ class FlextObservabilityCustomMetrics:
                 metric_type,
             )
             if validation_result.failure:
-                return r[bool].fail(
+                return flext_observability.r[bool].fail(
                     validation_result.error or "Invalid metric definition",
                     exception=validation_result.exception,
                 )
             metric_type_enum = validation_result.value
             namespaced_name = f"{namespace}:{name}" if namespace != "default" else name
             if namespaced_name in self._metrics:
-                return e.fail_conflict(
+                return flext_observability.e.fail_conflict(
                     "Metric",
                     namespaced_name,
                     reason="already registered",
-                    result_type=r[bool],
+                    result_type=flext_observability.r[bool],
                 )
             self._metrics[namespaced_name] = m.Observability.CustomMetricDefinition(
                 name=name,
@@ -290,7 +301,7 @@ class FlextObservabilityCustomMetrics:
             FlextObservabilityCustomMetrics.logger.debug(
                 f"Metric registered: {namespaced_name} ({metric_type_enum.value})",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         @staticmethod
         def _validate_metric_definition_input(
@@ -305,14 +316,14 @@ class FlextObservabilityCustomMetrics:
 
             """
             if not name or not name.strip():
-                return e.fail_validation(
+                return flext_observability.e.fail_validation(
                     "Metric name cannot be empty",
-                    result_type=r[c.Observability.MetricType],
+                    result_type=flext_observability.r[c.Observability.MetricType],
                 )
             if not description or not description.strip():
-                return e.fail_validation(
+                return flext_observability.e.fail_validation(
                     "Metric description cannot be empty",
-                    result_type=r[c.Observability.MetricType],
+                    result_type=flext_observability.r[c.Observability.MetricType],
                 )
             metric_input = metric_type.lower()
             try:
@@ -320,14 +331,16 @@ class FlextObservabilityCustomMetrics:
                     obj={"metric_type": metric_input},
                 ).metric_type
             except c.ValidationError as exc_validate:
-                return e.fail_validation(
+                return flext_observability.e.fail_validation(
                     "Invalid metric type:"
                     f" {metric_type}. Must be one of"
                     " ['counter', 'gauge', 'histogram']",
                     error=exc_validate,
-                    result_type=r[c.Observability.MetricType],
+                    result_type=flext_observability.r[c.Observability.MetricType],
                 )
-            return r[c.Observability.MetricType].ok(metric_type_enum)
+            return flext_observability.r[c.Observability.MetricType].ok(
+                metric_type_enum
+            )
 
         def unregister_metric(
             self,
@@ -349,21 +362,21 @@ class FlextObservabilityCustomMetrics:
                     f"{namespace}:{name}" if namespace != "default" else name
                 )
                 if namespaced_name not in self._metrics:
-                    return e.fail_not_found(
+                    return flext_observability.e.fail_not_found(
                         "Metric",
                         namespaced_name,
-                        result_type=r[bool],
+                        result_type=flext_observability.r[bool],
                     )
                 del self._metrics[namespaced_name]
                 FlextObservabilityCustomMetrics.logger.debug(
                     f"Metric unregistered: {namespaced_name}",
                 )
-                return r[bool].ok(value=True)
+                return flext_observability.r[bool].ok(value=True)
             except c.EXC_MAPPING_TYPE as exc:
-                return e.fail_operation(
+                return flext_observability.e.fail_operation(
                     "Metric unregistration",
                     exc,
-                    result_type=r[bool],
+                    result_type=flext_observability.r[bool],
                 )
 
     @staticmethod

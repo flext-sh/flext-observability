@@ -25,10 +25,13 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable
-from typing import ClassVar, TypeIs
+from typing import TYPE_CHECKING
 
-from flext_observability import c, m, p, r, t, u
-from flext_observability.services import FlextObservabilityContext
+import flext_observability
+from flext_observability import p, services, t, u
+
+if TYPE_CHECKING:
+    from typing import ClassVar, TypeIs
 
 
 class FlextObservabilityHTTPClient:
@@ -43,7 +46,7 @@ class FlextObservabilityHTTPClient:
         from flext_observability.services import FlextObservabilityHTTPClient
 
         # Setup httpx client instrumentation
-        client = u.Api.HttpxClient()
+        client = u.Api.transport().nodes.Client()
         FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
         # All outbound HTTP requests now automatically traced!
@@ -102,7 +105,10 @@ class FlextObservabilityHTTPClient:
         obj: p.RegisterableService | p.Observability.HttpClient.AIOHTTPSession,
     ) -> TypeIs[p.Observability.HttpClient.AIOHTTPSession]:
         missing = object()
-        return getattr(obj, c.ContextScope.REQUEST, missing) is not missing
+        return (
+            getattr(obj, flext_observability.c.ContextScope.REQUEST, missing)
+            is not missing
+        )
 
     @staticmethod
     def _validated_headers(
@@ -111,7 +117,7 @@ class FlextObservabilityHTTPClient:
         if payload is None:
             return {}
         return dict(
-            m.Observability.HeadersPayload.model_validate(
+            flext_observability.m.Observability.HeadersPayload.model_validate(
                 obj={"headers": payload},
             ).headers,
         )
@@ -146,9 +152,9 @@ class FlextObservabilityHTTPClient:
             headers = FlextObservabilityHTTPClient._validated_headers(
                 kwargs.get("headers"),
             )
-            correlation_id = FlextObservabilityContext.correlation_id()
-            trace_id = FlextObservabilityContext.trace_id()
-            span_id = FlextObservabilityContext.span_id()
+            correlation_id = services.FlextObservabilityContext.correlation_id()
+            trace_id = services.FlextObservabilityContext.trace_id()
+            span_id = services.FlextObservabilityContext.span_id()
             if correlation_id:
                 headers["X-Correlation-ID"] = correlation_id
             if trace_id:
@@ -325,7 +331,7 @@ class FlextObservabilityHTTPClient:
                         msg = "Async httpx request returned a non-awaitable response"
                         raise TypeError(msg)
                     response = await response_candidate
-                except c.EXC_MAPPING_TYPE as e:
+                except flext_observability.c.EXC_MAPPING_TYPE as e:
                     helpers.log_http_error(
                         method,
                         url,
@@ -400,7 +406,7 @@ class FlextObservabilityHTTPClient:
                         msg = "Sync httpx request returned an awaitable response"
                         raise TypeError(msg)
                     response = response_candidate
-                except c.EXC_MAPPING_TYPE as e:
+                except flext_observability.c.EXC_MAPPING_TYPE as e:
                     helpers.log_http_error(
                         method,
                         url,
@@ -447,7 +453,7 @@ class FlextObservabilityHTTPClient:
             """
             client_id = id(client)
             if client_id in FlextObservabilityHTTPClient.HTTPX.instrumented_clients:
-                return r[bool].ok(value=True)
+                return flext_observability.r[bool].ok(value=True)
             if FlextObservabilityHTTPClient._matches_httpx_async_client(client):
                 typed_async_client: p.Observability.HttpClient.HTTPXAsyncClient = client
                 FlextObservabilityHTTPClient.HTTPX.instrument_httpx_async(
@@ -459,12 +465,14 @@ class FlextObservabilityHTTPClient:
                     typed_sync_client,
                 )
             else:
-                return r[bool].fail("Invalid httpx client - unsupported client type")
+                return flext_observability.r[bool].fail(
+                    "Invalid httpx client - unsupported client type"
+                )
             FlextObservabilityHTTPClient.HTTPX.instrumented_clients.add(client_id)
             FlextObservabilityHTTPClient.logger.debug(
                 "httpx client instrumentation setup complete",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         @classmethod
         def setup_instrumentation(cls, client: p.RegisterableService) -> p.Result[bool]:
@@ -493,7 +501,7 @@ class FlextObservabilityHTTPClient:
                 from flext_observability.services import FlextObservabilityHTTPClient
 
                 # Sync client
-                client = u.Api.HttpxClient()
+                client = u.Api.transport().nodes.Client()
                 FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
                 response = client.get("https://api.example.com/users")
@@ -510,8 +518,10 @@ class FlextObservabilityHTTPClient:
             """
             try:
                 return cls._apply_httpx_instrumentation(client)
-            except c.EXC_MAPPING_TYPE as e:
-                return r[bool].fail_op("httpx instrumentation setup", e)
+            except flext_observability.c.EXC_MAPPING_TYPE as e:
+                return flext_observability.r[bool].fail_op(
+                    "httpx instrumentation setup", e
+                )
 
     class AIOHTTP:
         """aiohttp client instrumentation for automatic request tracing."""
@@ -560,8 +570,10 @@ class FlextObservabilityHTTPClient:
             """
             try:
                 return cls._apply_aiohttp_instrumentation(session)
-            except c.EXC_MAPPING_TYPE as e:
-                return r[bool].fail_op("aiohttp instrumentation setup", e)
+            except flext_observability.c.EXC_MAPPING_TYPE as e:
+                return flext_observability.r[bool].fail_op(
+                    "aiohttp instrumentation setup", e
+                )
 
         @staticmethod
         def _apply_aiohttp_instrumentation(
@@ -580,13 +592,15 @@ class FlextObservabilityHTTPClient:
 
             """
             if not FlextObservabilityHTTPClient._matches_aiohttp_session(session):
-                return r[bool].fail("Invalid aiohttp session - missing request method")
+                return flext_observability.r[bool].fail(
+                    "Invalid aiohttp session - missing request method"
+                )
             typed_session: p.Observability.HttpClient.AIOHTTPSession = session
             if (
                 typed_session
                 in FlextObservabilityHTTPClient.AIOHTTP.instrumented_sessions
             ):
-                return r[bool].ok(value=True)
+                return flext_observability.r[bool].ok(value=True)
             original_request = typed_session.request
 
             async def traced_request(
@@ -611,9 +625,9 @@ class FlextObservabilityHTTPClient:
 
                 """
                 start_time = time.time()
-                correlation_id = FlextObservabilityContext.correlation_id()
-                trace_id = FlextObservabilityContext.trace_id()
-                span_id = FlextObservabilityContext.span_id()
+                correlation_id = services.FlextObservabilityContext.correlation_id()
+                trace_id = services.FlextObservabilityContext.trace_id()
+                span_id = services.FlextObservabilityContext.span_id()
                 headers = FlextObservabilityHTTPClient._validated_headers(
                     kwargs.get("headers"),
                 )
@@ -641,7 +655,7 @@ class FlextObservabilityHTTPClient:
                         headers=headers,
                         **async_call_kwargs,
                     )
-                except c.EXC_MAPPING_TYPE as e:
+                except flext_observability.c.EXC_MAPPING_TYPE as e:
                     duration_ms = (time.time() - start_time) * 1000
                     FlextObservabilityHTTPClient.logger.exception(
                         f"HTTP client error: {method} {url}",
@@ -673,7 +687,7 @@ class FlextObservabilityHTTPClient:
             FlextObservabilityHTTPClient.logger.debug(
                 "aiohttp session instrumentation setup complete",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
 
 __all__: list[str] = ["FlextObservabilityHTTPClient"]

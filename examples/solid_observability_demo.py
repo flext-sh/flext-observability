@@ -13,11 +13,15 @@ from __future__ import annotations
 
 import time
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from flext_cli import cli
 
-from examples import c, t
-from flext_observability import FlextObservability
+import flext_observability
+from examples import c
+
+if TYPE_CHECKING:
+    from examples import t
 
 
 class FlextObservabilitySolidDemo:
@@ -25,7 +29,7 @@ class FlextObservabilitySolidDemo:
 
     def __init__(self) -> None:
         """Initialize demo facade."""
-        self._observability = FlextObservability
+        self._observability = flext_observability.FlextObservability
 
     @staticmethod
     def _emit(message: str) -> None:
