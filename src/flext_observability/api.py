@@ -418,7 +418,23 @@ class FlextObservability(
             return r[FlextObservability.LogEntry].fail_op("create log entry", e)
 
 
-observability: FlextObservability = FlextObservability.fetch_global()
-"""Module-level MRO facade singleton for the observability namespace."""
+if TYPE_CHECKING:
+    observability: FlextObservability
+
+
+def __getattr__(name: str) -> FlextObservability:
+    """Resolve the observability singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "observability":
+        return FlextObservability.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextObservability", "observability"]

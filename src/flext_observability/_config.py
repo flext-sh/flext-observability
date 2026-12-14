@@ -12,7 +12,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from flext_cli import FlextCliConfig
 from flext_core import FlextSettings
@@ -40,8 +40,23 @@ class FlextObservabilityConfig(FlextSettings, FlextCliConfig):
     ] = FlextObservabilityModelsConfig.ObservabilityConfigNamespace()
 
 
-config: FlextObservabilityConfig = FlextObservabilityConfig.fetch_global()
-"""Pre-instantiated frozen config singleton —
-``from flext_observability import config``."""
+if TYPE_CHECKING:
+    config: FlextObservabilityConfig
+
+
+def __getattr__(name: str) -> FlextObservabilityConfig:
+    """Resolve the config singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "config":
+        return FlextObservabilityConfig.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextObservabilityConfig", "config"]
