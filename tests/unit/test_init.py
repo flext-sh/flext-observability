@@ -7,6 +7,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
 from flext_core import FlextContainer
 
 import flext_observability
@@ -43,7 +44,7 @@ class TestsFlextObservabilityInit:
         tests.tm.that(c, none=False)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name", "value", "unit"),
         [
             ("requests", 1.0, c.Aggregation.COUNT),
@@ -66,7 +67,9 @@ class TestsFlextObservabilityInit:
         tests.tm.that(metric.unit, eq=unit)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(("name", "value"), [("", 1.0), ("valid", float("nan"))])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("name", "value"), [("", 1.0), ("valid", float("nan"))]
+    )
     def test_flext_metric_fails_on_invalid_input(name: str, value: float) -> None:
         """flext_metric reports failure with an error for invalid inputs."""
         result = flext_metric(name, value)
@@ -112,7 +115,7 @@ class TestsFlextObservabilityInit:
         tests.tm.ok(bool(alert.severity))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "status",
         [
             c.Observability.HealthStatus.HEALTHY,

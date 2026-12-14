@@ -9,6 +9,8 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import flext_observability
 import tests
 from tests import c, p
@@ -18,7 +20,7 @@ if TYPE_CHECKING:
     from tests import t
 
 
-@c.Tests.MARK.usefixtures("test_runtime")
+@flext_infra.FlextInfraTestRunner.nodes.mark.usefixtures("test_runtime")
 class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
     """Exercise the public composition with actual handlers and consumers."""
 
@@ -240,7 +242,9 @@ class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
         )
         tests.tm.that(handler.resolve_error_count(error.fingerprint), eq=before)
 
-    @c.Tests.MARK.parametrize("correlation", ["", "captured-operation"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "correlation", ["", "captured-operation"]
+    )
     @staticmethod
     def test_error_handler_preserves_explicit_snapshot_after_context_changes(
         logging_runtime: p.StructlogOptions,
@@ -258,7 +262,9 @@ class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
         recorded = tests.tm.ok(handler.record_error(event))
         tests.tm.that(recorded.correlation_id, eq=event.correlation_id)
 
-    @c.Tests.MARK.parametrize("business_failure", [False, True])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "business_failure", [False, True]
+    )
     def test_capture_write_failure_is_not_swallowed(
         self, logging_runtime: p.StructlogOptions, *, business_failure: bool
     ) -> None:
@@ -276,14 +282,14 @@ class TestsObservabilityLogging(TestsObservabilityLoggingFixtures):
         capture.stream.close()
         original = OSError("business operation failed")
         if business_failure:
-            with tests.u.Tests.raises(
+            with flext_infra.FlextInfraTestRunner.nodes.raises(
                 OSError, match="business operation failed"
             ) as business_caught:
                 tests.u.error("failed operation", exception=original)
             tests.tm.ok(business_caught.value is original)
             tests.tm.ok(original.__context__ is capture.failure)
         else:
-            with tests.u.Tests.raises(
+            with flext_infra.FlextInfraTestRunner.nodes.raises(
                 ValueError, match="closed file"
             ) as capture_caught:
                 tests.u.warning("selected capture is closed")

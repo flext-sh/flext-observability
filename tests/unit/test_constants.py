@@ -7,6 +7,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -17,7 +19,7 @@ class TestsFlextObservabilityConstantsUnit:
     """Public-contract behavior of the observability constants facade."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("member", "expected"),
         [
             (_Obs.MetricType.COUNTER, c.MetricType.COUNTER),
@@ -48,7 +50,7 @@ class TestsFlextObservabilityConstantsUnit:
         tests.tm.that(member, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("alias", "source"),
         [
             (_Obs.ALERT_LEVEL_INFO, _Obs.AlertLevel.INFO),
@@ -78,7 +80,7 @@ class TestsFlextObservabilityConstantsUnit:
         tests.tm.that(alias, eq=source)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "unit",
         [
             _Obs.METRIC_UNIT_COUNT,
@@ -105,7 +107,7 @@ class TestsFlextObservabilityConstantsUnit:
             tests.tm.that(len(set(values)), eq=len(values))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "length",
         [
             _Obs.MAX_METRIC_NAME_LENGTH,
