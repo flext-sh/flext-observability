@@ -10,7 +10,7 @@ from collections.abc import Mapping
 
 from flext_cli import t
 
-from flext_observability import c
+import flext_observability
 
 
 class FlextObservabilityTypingsDomains:
@@ -18,7 +18,7 @@ class FlextObservabilityTypingsDomains:
 
     type DomainLabels = Mapping[str, t.Scalar]
     type HealthMetricsDict = t.JsonMapping
-    type ErrorSeverity = c.Observability.ErrorSeverity
+    type ErrorSeverity = flext_observability.c.Observability.ErrorSeverity
 
 
 __all__: list[str] = ["FlextObservabilityTypingsDomains"]

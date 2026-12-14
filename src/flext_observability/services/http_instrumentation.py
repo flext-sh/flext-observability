@@ -25,16 +25,20 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping, MutableMapping
-from typing import TypeIs, override
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, override
 
 import flask
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response
 
-from flext_observability import c, m, p, r, t, u
-from flext_observability.services import FlextObservabilityContext
+import flext_observability
+from flext_observability import p, services, t, u
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
+    from typing import TypeIs
 
 
 class FlextObservabilityHTTP:
@@ -120,8 +124,8 @@ class FlextObservabilityHTTP:
 
             """
             headers_dict: Mapping[str, str] = dict(flask.request.headers)
-            FlextObservabilityContext.from_headers(headers_dict)
-            correlation_id = FlextObservabilityContext.correlation_id()
+            services.FlextObservabilityContext.from_headers(headers_dict)
+            correlation_id = services.FlextObservabilityContext.correlation_id()
             flask.g.flext_start_time = time.time()
             flask.g.flext_correlation_id = correlation_id
             request_method = flask.request.method
@@ -163,12 +167,17 @@ class FlextObservabilityHTTP:
             status_code = (
                 response.status_code if hasattr(response, "status_code") else 200
             )
-            is_error = status_code >= c.Observability.HTTP_ERROR_STATUS_THRESHOLD
+            is_error = (
+                status_code
+                >= flext_observability.c.Observability.HTTP_ERROR_STATUS_THRESHOLD
+            )
             request_method = flask.request.method
             request_path = flask.request.path
             duration_ms = cls._duration_ms()
             FlextObservabilityHTTP.logger.log(
-                c.LogLevel.INFO if not is_error else c.LogLevel.WARNING,
+                flext_observability.c.LogLevel.INFO
+                if not is_error
+                else flext_observability.c.LogLevel.WARNING,
                 f"HTTP {request_method} {request_path} -> {status_code}",
                 http_method=request_method,
                 http_path=request_path,
@@ -189,9 +198,11 @@ class FlextObservabilityHTTP:
                 if hasattr(flask.g, "flext_start_time")
                 else None
             )
-            validated_start = m.Observability.StartTimePayload.model_validate(
-                obj={"value": start_time},
-            ).value
+            validated_start = (
+                flext_observability.m.Observability.StartTimePayload.model_validate(
+                    obj={"value": start_time},
+                ).value
+            )
             return (time.time() - validated_start) * 1000
 
         @staticmethod
@@ -208,7 +219,7 @@ class FlextObservabilityHTTP:
                 http_method=flask.request.method,
                 http_path=flask.request.path,
             )
-            return (m.Dict({"error": str(error)}), 500)
+            return (flext_observability.m.Dict({"error": str(error)}), 500)
 
         @classmethod
         def setup_instrumentation(cls, app: p.RegisterableService) -> p.Result[bool]:
@@ -248,8 +259,10 @@ class FlextObservabilityHTTP:
             """
             try:
                 return cls._setup_instrumentation(app)
-            except c.EXC_MAPPING_TYPE as e:
-                return r[bool].fail_op("Flask instrumentation setup", e)
+            except flext_observability.c.EXC_MAPPING_TYPE as e:
+                return flext_observability.r[bool].fail_op(
+                    "Flask instrumentation setup", e
+                )
 
         @classmethod
         def _setup_instrumentation(
@@ -269,7 +282,9 @@ class FlextObservabilityHTTP:
             # the guard unreachable — correct for the narrower static type,
             # but wrong for the real Flask app objects this is called with.
             if not FlextObservabilityHTTP._matches_flask_app(app):
-                return r[bool].fail("Invalid Flask app - missing request hooks")
+                return flext_observability.r[bool].fail(
+                    "Invalid Flask app - missing request hooks"
+                )
             before_request_hook: p.Observability.Http.FlaskHook = app.before_request
             after_request_hook: p.Observability.Http.FlaskHook = app.after_request
             errorhandler: p.Observability.Http.FlaskErrorHandler = app.errorhandler
@@ -279,7 +294,7 @@ class FlextObservabilityHTTP:
             FlextObservabilityHTTP.logger.debug(
                 "Flask HTTP instrumentation setup complete",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
     class FastAPI:
         """FastAPI ASGI middleware for automatic HTTP instrumentation."""
@@ -324,8 +339,10 @@ class FlextObservabilityHTTP:
             """
             try:
                 return cls._setup_instrumentation(app)
-            except c.EXC_MAPPING_TYPE as e:
-                return r[bool].fail_op("FastAPI instrumentation setup", e)
+            except flext_observability.c.EXC_MAPPING_TYPE as e:
+                return flext_observability.r[bool].fail_op(
+                    "FastAPI instrumentation setup", e
+                )
 
         @classmethod
         def _setup_instrumentation(
@@ -342,7 +359,7 @@ class FlextObservabilityHTTP:
             # for the full rationale — otherwise mypy proves the TypeIs guard
             # below unreachable against the narrower `p.RegisterableService`).
             if not FlextObservabilityHTTP._matches_fastapi_app(app):
-                return r[bool].fail(
+                return flext_observability.r[bool].fail(
                     "Invalid FastAPI app - missing add_middleware method",
                 )
             typed_app: p.Observability.Http.FastAPIApp = app
@@ -376,7 +393,7 @@ class FlextObservabilityHTTP:
             FlextObservabilityHTTP.logger.debug(
                 "FastAPI HTTP instrumentation setup complete",
             )
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
         @classmethod
         async def _dispatch_request(
@@ -391,8 +408,8 @@ class FlextObservabilityHTTP:
 
             """
             headers_dict: t.MutableStrMapping = dict(request.headers.items())
-            FlextObservabilityContext.from_headers(headers_dict)
-            correlation_id = FlextObservabilityContext.correlation_id()
+            services.FlextObservabilityContext.from_headers(headers_dict)
+            correlation_id = services.FlextObservabilityContext.correlation_id()
             start_time = time.time()
             FlextObservabilityHTTP.logger.debug(
                 f"HTTP {request.method} {request.url.path}",
@@ -439,7 +456,7 @@ class FlextObservabilityHTTP:
             """
             try:
                 response = await call_next(request)
-            except c.EXC_MAPPING_TYPE as error:
+            except flext_observability.c.EXC_MAPPING_TYPE as error:
                 FlextObservabilityHTTP.logger.exception(
                     "HTTP request error",
                     exception=error,
@@ -451,9 +468,14 @@ class FlextObservabilityHTTP:
             status_code = (
                 response.status_code if hasattr(response, "status_code") else 200
             )
-            is_error = status_code >= c.Observability.HTTP_ERROR_STATUS_THRESHOLD
+            is_error = (
+                status_code
+                >= flext_observability.c.Observability.HTTP_ERROR_STATUS_THRESHOLD
+            )
             FlextObservabilityHTTP.logger.log(
-                c.LogLevel.INFO if not is_error else c.LogLevel.WARNING,
+                flext_observability.c.LogLevel.INFO
+                if not is_error
+                else flext_observability.c.LogLevel.WARNING,
                 f"HTTP {request.method} {request.url.path} -> {status_code}",
                 http_method=request.method,
                 http_path=request.url.path,

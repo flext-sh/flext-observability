@@ -6,12 +6,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from flext_cli import r, u
 
-from flext_observability import c, m, p
+import flext_observability
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from flext_observability import p
+
 
 if TYPE_CHECKING:
     from flext_observability import t
@@ -41,7 +46,10 @@ class FlextObservabilityUtilitiesDomains:
             """
             _ = logger, method_name
             for key, value in (
-                (c.ContextKey.CORRELATION_ID, self._context.correlation_id()),
+                (
+                    flext_observability.c.ContextKey.CORRELATION_ID,
+                    self._context.correlation_id(),
+                ),
                 ("trace_id", self._context.trace_id()),
                 ("span_id", self._context.span_id()),
             ):
@@ -62,14 +70,16 @@ class FlextObservabilityUtilitiesDomains:
             """Record actual exceptions; use Core's canonical failure terminal."""
             if event.exception is None:
                 return
-            error = m.Observability.ErrorEvent(
+            error = flext_observability.m.Observability.ErrorEvent(
                 error_type=type(event.exception).__name__,
                 message=u.str_adapter().validate_python(
                     event.context["exception_message"],
                 ),
-                severity=c.Observability.ErrorSeverity(event.level),
+                severity=flext_observability.c.Observability.ErrorSeverity(event.level),
                 correlation_id=u.str_adapter().validate_python(
-                    event.context.get(c.ContextKey.CORRELATION_ID, ""),
+                    event.context.get(
+                        flext_observability.c.ContextKey.CORRELATION_ID, ""
+                    ),
                 ),
             )
             self._recorder.record_error(error).unwrap()
@@ -105,7 +115,7 @@ class FlextObservabilityUtilitiesDomains:
             observers += (capture,)
             if errors is not capture:
                 observers += (errors,)
-        return m.StructlogOptions(
+        return flext_observability.m.StructlogOptions(
             log_level=options.log_level,
             console_renderer=options.console_renderer,
             processing_stages=stages,
@@ -132,7 +142,7 @@ class FlextObservabilityUtilitiesDomains:
         """
         try:
             return r[ModelT].ok(model_cls.model_validate(payload))
-        except c.ValidationError as error:
+        except flext_observability.c.ValidationError as error:
             errors = error.errors()
             message: str = (
                 errors[0].get("msg", "Validation failed") if errors else str(error)

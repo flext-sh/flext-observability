@@ -11,10 +11,14 @@ from __future__ import annotations
 
 from abc import ABC
 from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_core import FlextService
 
-from flext_observability import FlextObservabilitySettings, m, p
+import flext_observability
+
+if TYPE_CHECKING:
+    from flext_observability import p
 
 
 class FlextObservabilityServiceBase[TDomainResult](FlextService[TDomainResult], ABC):
@@ -23,7 +27,9 @@ class FlextObservabilityServiceBase[TDomainResult](FlextService[TDomainResult], 
     @classmethod
     def runtime_bootstrap_options(cls) -> p.RuntimeBootstrapOptions:
         """Return runtime bootstrap options for observability services."""
-        return m.RuntimeBootstrapOptions(settings_type=FlextObservabilitySettings)
+        return flext_observability.m.RuntimeBootstrapOptions(
+            settings_type=flext_observability.FlextObservabilitySettings
+        )
 
 
 s = FlextObservabilityServiceBase

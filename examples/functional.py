@@ -14,8 +14,8 @@ from collections.abc import Sequence
 
 from flext_cli import cli
 
+import flext_observability
 from examples import c
-from flext_observability import FlextObservability
 
 
 class FlextObservabilityFunctionalExamples:
@@ -23,7 +23,7 @@ class FlextObservabilityFunctionalExamples:
 
     def __init__(self) -> None:
         """Initialize example facade."""
-        self._observability = FlextObservability
+        self._observability = flext_observability.FlextObservability
 
     @staticmethod
     def _emit(message: str) -> None:

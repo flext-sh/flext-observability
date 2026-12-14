@@ -7,7 +7,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, tm
+import tests
+from tests import c
 
 _Obs = c.Observability
 
@@ -44,7 +45,7 @@ class TestsFlextObservabilityConstantsUnit:
         expected: str,
     ) -> None:
         """Each StrEnum member is usable as its documented string value."""
-        tm.that(member, eq=expected)
+        tests.tm.that(member, eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -74,7 +75,7 @@ class TestsFlextObservabilityConstantsUnit:
         source: str,
     ) -> None:
         """Flat string aliases must equal the value of the enum they derive from."""
-        tm.that(alias, eq=source)
+        tests.tm.that(alias, eq=source)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -88,7 +89,7 @@ class TestsFlextObservabilityConstantsUnit:
     )
     def test_metric_unit_alias_is_a_recognized_valid_unit(unit: str) -> None:
         """Every exposed metric-unit alias belongs to the valid-units set."""
-        tm.that(_Obs.METRIC_VALID_UNITS, has=unit)
+        tests.tm.that(_Obs.METRIC_VALID_UNITS, has=unit)
 
     @staticmethod
     def test_strenum_values_are_unique_per_enum() -> None:
@@ -101,7 +102,7 @@ class TestsFlextObservabilityConstantsUnit:
             _Obs.ErrorSeverity,
         ):
             values = [member.value for member in enum_cls]
-            tm.that(len(set(values)), eq=len(values))
+            tests.tm.that(len(set(values)), eq=len(values))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -115,17 +116,17 @@ class TestsFlextObservabilityConstantsUnit:
     )
     def test_validation_length_limits_are_positive(length: int) -> None:
         """All maximum-length limits are strictly positive bounds."""
-        tm.that(length, gt=0)
+        tests.tm.that(length, gt=0)
 
     @staticmethod
     def test_message_limits_are_wider_than_name_limits() -> None:
         """Free-text message limits must exceed the stricter name limits."""
-        tm.that(_Obs.MAX_ALERT_MESSAGE_LENGTH, gt=_Obs.MAX_METRIC_NAME_LENGTH)
-        tm.that(_Obs.MAX_LOG_MESSAGE_LENGTH, gt=_Obs.MAX_TRACE_NAME_LENGTH)
+        tests.tm.that(_Obs.MAX_ALERT_MESSAGE_LENGTH, gt=_Obs.MAX_METRIC_NAME_LENGTH)
+        tests.tm.that(_Obs.MAX_LOG_MESSAGE_LENGTH, gt=_Obs.MAX_TRACE_NAME_LENGTH)
 
     @staticmethod
     def test_service_defaults_expose_documented_values() -> None:
         """Default service identity constants match their published contract."""
-        tm.that(_Obs.DEFAULT_SERVICE_NAME, eq="flext-service")
-        tm.that(_Obs.DEFAULT_ENVIRONMENT, eq="development")
-        tm.that(_Obs.DEFAULT_SETTINGS_SERVICE_NAME, eq="flext-observability")
+        tests.tm.that(_Obs.DEFAULT_SERVICE_NAME, eq="flext-service")
+        tests.tm.that(_Obs.DEFAULT_ENVIRONMENT, eq="development")
+        tests.tm.that(_Obs.DEFAULT_SETTINGS_SERVICE_NAME, eq="flext-observability")

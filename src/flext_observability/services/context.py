@@ -16,11 +16,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableMapping
+from collections.abc import MutableMapping
 from contextvars import ContextVar
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from flext_observability import c, m, p, r, t, u
+import flext_observability
+from flext_observability import c, m, t, u
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from flext_observability import p
 
 
 class FlextObservabilityContext:
@@ -138,13 +145,13 @@ class FlextObservabilityContext:
         """
         try:
             FlextObservabilityContext._apply_headers(headers)
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
         except c.EXC_MAPPING_TYPE as e:
             FlextObservabilityContext.logger.warning(
                 f"Failed to extract context from headers: {e}",
             )
             FlextObservabilityContext.update_correlation_id()
-            return r[bool].ok(value=True)
+            return flext_observability.r[bool].ok(value=True)
 
     @staticmethod
     def _apply_headers(headers: p.Dict | Mapping[str, t.Scalar]) -> None:
@@ -289,7 +296,7 @@ class FlextObservabilityContext:
         try:
             return FlextObservabilityContext._update_baggage_value(key, value)
         except c.EXC_MAPPING_TYPE as e:
-            return r[bool].fail_op("Baggage set", e)
+            return flext_observability.r[bool].fail_op("Baggage set", e)
 
     @staticmethod
     def _update_baggage_value(key: str, value: t.JsonValue) -> p.Result[bool]:
@@ -302,11 +309,13 @@ class FlextObservabilityContext:
         try:
             m.Observability.BaggageKeyModel.model_validate(obj={"key": key})
         except c.ValidationError:
-            return r[bool].fail("Baggage key must be non-empty string")
+            return flext_observability.r[bool].fail(
+                "Baggage key must be non-empty string"
+            )
         current_baggage = FlextObservabilityContext._baggage.get() or m.Dict({})
         updated_baggage = m.Dict({**dict(current_baggage.root), key: value})
         FlextObservabilityContext._baggage.set(updated_baggage)
-        return r[bool].ok(value=True)
+        return flext_observability.r[bool].ok(value=True)
 
     @staticmethod
     def update_correlation_id(correlation_id: str | None = None) -> str:

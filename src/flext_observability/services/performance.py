@@ -17,10 +17,15 @@ from __future__ import annotations
 
 import time
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 import psutil
 
-from flext_observability import c, m, p, r, u
+import flext_observability
+from flext_observability import u
+
+if TYPE_CHECKING:
+    from flext_observability import p
 
 
 class FlextObservabilityPerformance:
@@ -67,7 +72,9 @@ class FlextObservabilityPerformance:
                 operation: Operation name for tracking
 
             """
-            self.metrics = m.Observability.PerformanceMetrics(operation=operation)
+            self.metrics = flext_observability.m.Observability.PerformanceMetrics(
+                operation=operation
+            )
             self._initial_memory = self._memory_usage()
             self._initial_cpu = self._cpu_percent()
 
@@ -86,7 +93,7 @@ class FlextObservabilityPerformance:
             cpu_percent = self._cpu_percent()
             self.metrics = self.metrics.model_copy(
                 update={
-                    c.MetadataKey.END_TIME: end_time,
+                    flext_observability.c.MetadataKey.END_TIME: end_time,
                     "memory_used_mb": memory_used_mb,
                     "cpu_percent": cpu_percent,
                 },
@@ -151,7 +158,7 @@ class FlextObservabilityPerformance:
                 "memory_percent": process.memory_percent(),
                 "cpu_percent": process.cpu_percent(),
             }
-        except c.EXC_MAPPING_TYPE:
+        except flext_observability.c.EXC_MAPPING_TYPE:
             return {"memory_mb": 0.0, "memory_percent": 0.0, "cpu_percent": 0.0}
 
     @staticmethod
@@ -199,9 +206,9 @@ class FlextObservabilityPerformance:
         """
         status = "OK" if metrics.success else "ERROR"
         level = (
-            c.Observability.ErrorSeverity.DEBUG.value
+            flext_observability.c.Observability.ErrorSeverity.DEBUG.value
             if metrics.success
-            else c.Observability.ErrorSeverity.WARNING.value
+            else flext_observability.c.Observability.ErrorSeverity.WARNING.value
         )
         message = (
             f"{status} {metrics.operation}: duration={metrics.duration_ms:.2f}ms,"
@@ -230,9 +237,11 @@ class FlextObservabilityPerformance:
                 metrics,
             )
             getattr(FlextObservabilityPerformance.logger, level)(message)
-            return r[bool].ok(value=True)
-        except c.EXC_MAPPING_TYPE as e:
-            return r[bool].fail(f"Failed to log metrics: {e}", exception=e)
+            return flext_observability.r[bool].ok(value=True)
+        except flext_observability.c.EXC_MAPPING_TYPE as e:
+            return flext_observability.r[bool].fail(
+                f"Failed to log metrics: {e}", exception=e
+            )
 
     @staticmethod
     def start_monitoring(operation: str) -> FlextObservabilityPerformance.Monitor:

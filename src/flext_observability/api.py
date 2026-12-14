@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, MutableMapping
-from datetime import datetime
 from threading import RLock
 from typing import TYPE_CHECKING, ClassVar, Self
 from uuid import uuid4
 
 from flext_core import FlextContainer
 
-from flext_observability import c, m, p, r, t, u
+import flext_observability
+from flext_observability import c, m, p, t, u
 from flext_observability.services import (
     FlextObservabilityAdvancedContext,
     FlextObservabilityContext,
@@ -34,6 +34,10 @@ from flext_observability.services import (
     FlextObservabilitySampling,
     FlextObservabilityServices,
 )
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
 
 if TYPE_CHECKING:
     from flext_observability import FlextObservabilitySettings
@@ -167,7 +171,9 @@ class FlextObservability(
         try:
             return FlextObservability._flext_metric_entity(name, value, unit, kwargs)
         except (c.ValidationError, ValueError, TypeError, AttributeError) as e:
-            return r[FlextObservability.Metric].fail_op("create metric", e)
+            return flext_observability.r[FlextObservability.Metric].fail_op(
+                "create metric", e
+            )
 
     @staticmethod
     def _flext_metric_entity(
@@ -183,12 +189,12 @@ class FlextObservability(
 
         """
         if not name:
-            return r[FlextObservability.Metric].fail_op(
+            return flext_observability.r[FlextObservability.Metric].fail_op(
                 "create metric",
                 "Metric name must be non-empty string",
             )
         if math.isnan(value):
-            return r[FlextObservability.Metric].fail_op(
+            return flext_observability.r[FlextObservability.Metric].fail_op(
                 "create metric",
                 "Metric value must be a valid number",
             )
@@ -203,7 +209,7 @@ class FlextObservability(
             labels=FlextObservability._flext_metric_labels(kwargs),
             domain_events=[],
         )
-        return r[FlextObservability.Metric].ok(metric)
+        return flext_observability.r[FlextObservability.Metric].ok(metric)
 
     @staticmethod
     def _flext_metric_id(metric_id_raw: t.JsonPayload | None) -> str:
@@ -274,7 +280,7 @@ class FlextObservability(
         """
         try:
             if not name:
-                return r[FlextObservability.Trace].fail_op(
+                return flext_observability.r[FlextObservability.Trace].fail_op(
                     "create trace",
                     "Trace name must be non-empty string",
                 )
@@ -287,9 +293,11 @@ class FlextObservability(
                 attributes=resolved_attrs,
                 domain_events=[],
             )
-            return r[FlextObservability.Trace].ok(trace)
+            return flext_observability.r[FlextObservability.Trace].ok(trace)
         except c.EXC_BASIC_TYPE as e:
-            return r[FlextObservability.Trace].fail_op("create trace", e)
+            return flext_observability.r[FlextObservability.Trace].fail_op(
+                "create trace", e
+            )
 
     @staticmethod
     def flext_alert(**kwargs: t.JsonValue) -> p.Result[FlextObservability.Alert]:
@@ -305,11 +313,13 @@ class FlextObservability(
         """
         try:
             payload = FlextObservability._alert_payload(kwargs)
-            return r[FlextObservability.Alert].ok(
+            return flext_observability.r[FlextObservability.Alert].ok(
                 FlextObservability.Alert.model_validate(payload),
             )
         except (c.ValidationError, ValueError, TypeError, AttributeError) as e:
-            return r[FlextObservability.Alert].fail_op("create alert", e)
+            return flext_observability.r[FlextObservability.Alert].fail_op(
+                "create alert", e
+            )
 
     @staticmethod
     def _alert_payload(kwargs: Mapping[str, t.JsonValue]) -> t.MutableJsonMapping:
@@ -360,12 +370,12 @@ class FlextObservability(
         _ = health_check_id
         try:
             if not component:
-                return r[FlextObservability.HealthCheck].fail_op(
+                return flext_observability.r[FlextObservability.HealthCheck].fail_op(
                     "create health check",
                     "Component name cannot be empty",
                 )
             if status not in c.Observability.HealthStatus:
-                return r[FlextObservability.HealthCheck].fail_op(
+                return flext_observability.r[FlextObservability.HealthCheck].fail_op(
                     "create health check",
                     f"Invalid health status: {status}",
                 )
@@ -379,9 +389,11 @@ class FlextObservability(
                 details=resolved_details,
                 domain_events=[],
             )
-            return r[FlextObservability.HealthCheck].ok(health)
+            return flext_observability.r[FlextObservability.HealthCheck].ok(health)
         except c.EXC_BASIC_TYPE as e:
-            return r[FlextObservability.HealthCheck].fail_op("create health check", e)
+            return flext_observability.r[FlextObservability.HealthCheck].fail_op(
+                "create health check", e
+            )
 
     @staticmethod
     def flext_log_entry(
@@ -406,7 +418,7 @@ class FlextObservability(
         """
         try:
             if not message:
-                return r[FlextObservability.LogEntry].fail_op(
+                return flext_observability.r[FlextObservability.LogEntry].fail_op(
                     "create log entry",
                     "Log message cannot be empty",
                 )
@@ -420,9 +432,11 @@ class FlextObservability(
                 context=resolved_context,
                 domain_events=[],
             )
-            return r[FlextObservability.LogEntry].ok(entry)
+            return flext_observability.r[FlextObservability.LogEntry].ok(entry)
         except c.EXC_BASIC_TYPE as e:
-            return r[FlextObservability.LogEntry].fail_op("create log entry", e)
+            return flext_observability.r[FlextObservability.LogEntry].fail_op(
+                "create log entry", e
+            )
 
 
 if TYPE_CHECKING:

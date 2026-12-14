@@ -11,8 +11,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from flext_observability import FlextObservability
-from tests import c, m, p, t, u
+import flext_observability
+import tests
+from tests import p, t
 
 
 class TestsObservabilityLoggingFixtures:
@@ -64,38 +65,38 @@ class TestsObservabilityLoggingFixtures:
             The options installed for the duration of the test.
 
         """
-        original_settings = u.logging_settings()
-        original_options = u.logging_options()
+        original_settings = tests.u.logging_settings()
+        original_options = tests.u.logging_options()
         original_context = (
-            FlextObservability.correlation_id(),
-            FlextObservability.trace_id(),
-            FlextObservability.span_id(),
+            flext_observability.FlextObservability.correlation_id(),
+            flext_observability.FlextObservability.trace_id(),
+            flext_observability.FlextObservability.span_id(),
         )
         structured, console = logging_streams
-        options = m.StructlogOptions(
+        options = tests.m.StructlogOptions(
             handlers=(
-                u.create_logging_handler(stream=structured),
-                u.create_logging_handler(stream=console, console_renderer=True),
+                tests.u.create_logging_handler(stream=structured),
+                tests.u.create_logging_handler(stream=console, console_renderer=True),
             ),
             async_logging=False,
             cache_logger_on_first_use=True,
         )
-        selected = u.resolve_logging_settings(
+        selected = tests.u.resolve_logging_settings(
             runtime_settings=original_settings,
-            log_level=c.LogLevel.DEBUG,
+            log_level=tests.c.LogLevel.DEBUG,
             debug=False,
             trace=True,
         )
         try:
-            u.configure_structlog(settings=options, runtime_settings=selected)
+            tests.u.configure_structlog(settings=options, runtime_settings=selected)
             yield options
         finally:
-            u.configure_structlog(
+            tests.u.configure_structlog(
                 settings=original_options,
                 runtime_settings=original_settings,
             )
-            FlextObservability.update_correlation_id(original_context[0])
-            FlextObservability.update_trace_id(original_context[1])
-            FlextObservability.update_span_id(original_context[2])
+            flext_observability.FlextObservability.update_correlation_id(original_context[0])
+            flext_observability.FlextObservability.update_trace_id(original_context[1])
+            flext_observability.FlextObservability.update_span_id(original_context[2])
             for handler in options.handlers:
                 handler.close()

@@ -10,8 +10,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_observability import c, p
-from flext_observability.services import FlextObservabilityContext
+from typing import TYPE_CHECKING
+
+import flext_observability
+from flext_observability import services
+
+if TYPE_CHECKING:
+    from flext_observability import p
 
 
 class FlextObservabilityLogging:
@@ -35,11 +40,11 @@ class FlextObservabilityLogging:
             _ = logger, method_name
             for key, value in (
                 (
-                    c.ContextKey.CORRELATION_ID,
-                    FlextObservabilityContext.correlation_id(),
+                    flext_observability.c.ContextKey.CORRELATION_ID,
+                    services.FlextObservabilityContext.correlation_id(),
                 ),
-                ("trace_id", FlextObservabilityContext.trace_id()),
-                ("span_id", FlextObservabilityContext.span_id()),
+                ("trace_id", services.FlextObservabilityContext.trace_id()),
+                ("span_id", services.FlextObservabilityContext.span_id()),
             ):
                 if value:
                     event_dict[key] = value

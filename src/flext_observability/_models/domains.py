@@ -11,12 +11,15 @@ from collections.abc import Mapping, MutableMapping
 from datetime import datetime
 from hashlib import sha256
 from types import MappingProxyType
-from typing import Annotated, Self
+from typing import TYPE_CHECKING, Annotated
 from uuid import uuid4
 
 from flext_cli import m
 
 from flext_observability import c, t
+
+if TYPE_CHECKING:
+    from typing import Self
 
 
 class FlextObservabilityModelsDomains:
