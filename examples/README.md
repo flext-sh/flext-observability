@@ -431,11 +431,10 @@ python functional.py --scenario=tracing
 
 ```bash
 # Test examples as part of test suite
-pytest examples/ -v
+make tests TESTS=examples/
 
 # Validate example code quality
-make lint examples/
-make type-check examples/
+make lints          # Ruff + Pyrefly
 ```
 
 ## Example Development Guidelines
