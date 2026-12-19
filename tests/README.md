@@ -243,11 +243,11 @@ def test_monitoring_decorator_functionality():
 
 ```bash
 # Complete test suite with coverage
-make test          # 95% coverage requirement
-make coverage-html # Generate HTML coverage report
+make tests         # Incremental Testmon selection
+make tests-full    # Complete applicable population
 
-# Quick test execution
-make test-fast # Tests without coverage reporting
+# Selected paths
+make tests TESTS=<path>
 ```
 
 ### Run Specific Test Categories
