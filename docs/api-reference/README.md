@@ -27,9 +27,9 @@ This section is generated from public exports and real docstrings.
 
 ## Surface Summary
 
-- Primary facades: `FlextObservability`, `FlextObservabilityCli`,
-  `FlextObservabilityConfig`, `FlextObservabilityConstants`, `FlextObservabilityModels`,
-  `FlextObservabilityModelsConfig` (+6 more)
+- Primary facades: `FlextObservabilityVersion`, `FlextObservabilityConfig`,
+  `FlextObservabilitySettings`, `FlextObservability`, `FlextObservabilityServiceBase`,
+  `FlextObservabilityCli` (+6 more)
 - Generated module pages: `9`
 
 Back to [project docs](../index.md).
