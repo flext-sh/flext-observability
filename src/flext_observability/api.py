@@ -439,8 +439,8 @@ class FlextObservability(
             )
 
 
-if TYPE_CHECKING:
-    observability: FlextObservability
+observability: FlextObservability
+"""The process-wide observability facade singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextObservability:

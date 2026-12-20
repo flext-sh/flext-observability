@@ -19,16 +19,15 @@
 - Project class: `domain`
 - Keywords: `enterprise`, `flext`, `logging`, `metrics`, `monitoring`, `tracing`,
   `typed`
-- Main facades: `FlextObservability`, `FlextObservabilityCli`,
-  `FlextObservabilityConfig`, `FlextObservabilityConstants`, `FlextObservabilityModels`,
-  `FlextObservabilityModelsConfig`, `FlextObservabilityProtocols`,
-  `FlextObservabilityServiceBase` (+4 more)
-- Alias exports: `c`, `d`, `e`, `h`, `m`, `p`, `r`, `s`, `t`, `u`, `x`
-- Public symbol exports: `FlextObservability`, `FlextObservabilityCli`,
-  `FlextObservabilityConfig`, `FlextObservabilityConstants`, `FlextObservabilityModels`,
-  `FlextObservabilityModelsConfig`, `FlextObservabilityProtocols`,
-  `FlextObservabilityServiceBase`, `FlextObservabilitySettings`,
-  `FlextObservabilityTypes` (+6 more)
+- Main facades: `FlextObservabilityVersion`, `FlextObservabilityConfig`,
+  `FlextObservabilitySettings`, `FlextObservability`, `FlextObservabilityServiceBase`,
+  `FlextObservabilityCli`, `FlextObservabilityModelsConfig`,
+  `FlextObservabilityConstants` (+4 more)
+- Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
+- Public symbol exports: `FlextObservabilityVersion`, `FlextObservabilityConfig`,
+  `config`, `FlextObservabilitySettings`, `settings`, `FlextObservability`,
+  `observability`, `FlextObservabilityServiceBase`, `FlextObservabilityCli`, `main` (+6
+  more)
 - Exported module shortcuts: *none*
 - Generated module pages: `9`
 
