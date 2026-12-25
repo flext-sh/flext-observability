@@ -398,7 +398,7 @@ class FlextObservabilityContext:
             ```python
             # Get headers for outbound request
             headers = FlextObservabilityContext.to_headers()
-            response = httpx.get("http://api.example.com/users", headers=headers)
+            response = httpx2.get("http://api.example.com/users", headers=headers)
 
             # Headers automatically include current correlation/trace IDs
             ```
