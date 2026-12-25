@@ -46,7 +46,7 @@ class FlextObservabilityHTTPClient:
         from flext_observability.services import FlextObservabilityHTTPClient
 
         # Setup httpx client instrumentation
-        client = u.Api.transport().nodes.Client()
+        client = httpx.Client()
         FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
         # All outbound HTTP requests now automatically traced!
@@ -501,7 +501,7 @@ class FlextObservabilityHTTPClient:
                 from flext_observability.services import FlextObservabilityHTTPClient
 
                 # Sync client
-                client = u.Api.transport().nodes.Client()
+                client = httpx.Client()
                 FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
                 response = client.get("https://api.example.com/users")
