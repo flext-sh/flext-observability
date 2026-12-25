@@ -212,29 +212,39 @@ class FlextObservabilityProtocolsDomains:
         class HTTPXAsyncClient(Protocol):
             """Protocol for async httpx client."""
 
-            _send: Callable[
-                ...,
-                Awaitable[FlextObservabilityProtocolsDomains.HttpClient.HTTPXResponse],
-            ]
-            request: Callable[
+            @property
+            def request(
+                self,
+            ) -> Callable[
                 ...,
                 FlextObservabilityProtocolsDomains.HttpClient.HTTPXResponse
                 | Awaitable[
                     FlextObservabilityProtocolsDomains.HttpClient.HTTPXResponse
                 ],
-            ]
+            ]:
+                """Send one request."""
+                ...
+
+            async def aclose(self) -> None:
+                """Close the client; only the async client has this method."""
+                ...
 
         @runtime_checkable
         class HTTPXClient(Protocol):
             """Protocol for sync httpx client."""
 
-            request: Callable[
+            @property
+            def request(
+                self,
+            ) -> Callable[
                 ...,
                 FlextObservabilityProtocolsDomains.HttpClient.HTTPXResponse
                 | Awaitable[
                     FlextObservabilityProtocolsDomains.HttpClient.HTTPXResponse
                 ],
-            ]
+            ]:
+                """Send one request."""
+                ...
 
         @runtime_checkable
         class AIOHTTPSession(Protocol):

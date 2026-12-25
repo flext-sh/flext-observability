@@ -26,6 +26,7 @@ from __future__ import annotations
 import time
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
+from weakref import WeakSet
 
 import flext_observability
 from flext_observability import p, services, t, u
@@ -42,11 +43,11 @@ class FlextObservabilityHTTPClient:
 
     Usage:
         ```python
-        import httpx
+        import httpx2
         from flext_observability.services import FlextObservabilityHTTPClient
 
         # Setup httpx client instrumentation
-        client = httpx.Client()
+        client = httpx2.Client()
         FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
         # All outbound HTTP requests now automatically traced!
@@ -76,8 +77,8 @@ class FlextObservabilityHTTPClient:
             The resulting ``TypeIs[p.Observability.HttpClient.HTTPXAsyncClient]``.
 
         """
-        # Runtime check goes through the owning protocol surface, which
-        # declares both ``request`` and ``_send``; no private-name probing.
+        # The protocol declares ``request`` and the public ``aclose``, which
+        # only the async client has.
         return isinstance(obj, p.Observability.HttpClient.HTTPXAsyncClient)
 
     @staticmethod
@@ -92,9 +93,8 @@ class FlextObservabilityHTTPClient:
             The resulting ``TypeIs[p.Observability.HttpClient.HTTPXClient]``.
 
         """
-        # Sync httpx clients structurally satisfy the async protocol too, so
-        # exclude the async surface explicitly; checks stay on the declared
-        # protocol, never on private-name probing.
+        # Async httpx clients also satisfy the sync protocol, which declares
+        # only ``request``, so they are excluded explicitly.
         return not isinstance(
             obj,
             p.Observability.HttpClient.HTTPXAsyncClient,
@@ -133,13 +133,18 @@ class FlextObservabilityHTTPClient:
             | Awaitable[p.Observability.HttpClient.HTTPXResponse],
         ],
     ) -> None:
-        """Rebind one httpx client's ``request`` attribute to its traced wrapper."""
-        client.request = traced
+        """Shadow one httpx client's ``request`` method with its traced wrapper."""
+        vars(client)["request"] = traced
 
     class HTTPX:
         """httpx client instrumentation for automatic request tracing."""
 
-        instrumented_clients: ClassVar[set[int]] = set()
+        instrumented_clients: ClassVar[
+            WeakSet[
+                p.Observability.HttpClient.HTTPXAsyncClient
+                | p.Observability.HttpClient.HTTPXClient
+            ]
+        ] = WeakSet()
 
         @staticmethod
         def context_headers(kwargs: t.ConfigurationMapping) -> t.ConfigurationMapping:
@@ -445,14 +450,13 @@ class FlextObservabilityHTTPClient:
             this is called with.
 
             Args:
-                client: httpx.Client or httpx.AsyncClient instance
+                client: httpx2.Client or httpx2.AsyncClient instance
 
             Returns:
                 r[bool] - Ok if setup successful
 
             """
-            client_id = id(client)
-            if client_id in FlextObservabilityHTTPClient.HTTPX.instrumented_clients:
+            if client in FlextObservabilityHTTPClient.HTTPX.instrumented_clients:
                 return flext_observability.r[bool].ok(value=True)
             if FlextObservabilityHTTPClient._matches_httpx_async_client(client):
                 typed_async_client: p.Observability.HttpClient.HTTPXAsyncClient = client
@@ -468,21 +472,26 @@ class FlextObservabilityHTTPClient:
                 return flext_observability.r[bool].fail(
                     "Invalid httpx client - unsupported client type"
                 )
-            FlextObservabilityHTTPClient.HTTPX.instrumented_clients.add(client_id)
+            FlextObservabilityHTTPClient.HTTPX.instrumented_clients.add(client)
             FlextObservabilityHTTPClient.logger.debug(
                 "httpx client instrumentation setup complete",
             )
             return flext_observability.r[bool].ok(value=True)
 
         @classmethod
-        def setup_instrumentation(cls, client: p.RegisterableService) -> p.Result[bool]:
+        def setup_instrumentation(
+            cls,
+            client: p.RegisterableService
+            | p.Observability.HttpClient.HTTPXAsyncClient
+            | p.Observability.HttpClient.HTTPXClient,
+        ) -> p.Result[bool]:
             """Set up httpx client request instrumentation.
 
             Wraps httpx client methods to automatically trace all HTTP requests
             with context propagation.
 
             Args:
-                client: httpx.Client or httpx.AsyncClient instance
+                client: httpx2.Client or httpx2.AsyncClient instance
 
             Returns:
                 r[bool] - Ok if setup successful
@@ -497,18 +506,18 @@ class FlextObservabilityHTTPClient:
 
             Example:
                 ```python
-                import httpx
+                import httpx2
                 from flext_observability.services import FlextObservabilityHTTPClient
 
                 # Sync client
-                client = httpx.Client()
+                client = httpx2.Client()
                 FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(client)
 
                 response = client.get("https://api.example.com/users")
                 # Automatically traced with correlation ID in headers
 
                 # Async client
-                async_client = httpx.AsyncClient()
+                async_client = httpx2.AsyncClient()
                 FlextObservabilityHTTPClient.HTTPX.setup_instrumentation(async_client)
 
                 response = await async_client.get("https://api.example.com/users")
