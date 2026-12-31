@@ -60,6 +60,11 @@ class TestsObservabilityHttpClient:
             """Close the client."""
             await asyncio.sleep(0)
 
+    @staticmethod
+    def teardown_method() -> None:
+        """Leave no correlation id to the next test."""
+        FlextObservability.clear_correlation_id()
+
     def test_sync_client_answers_directly(self) -> None:
         """An instrumented sync client returns the response and sends the context."""
         client = self.SyncClient()
