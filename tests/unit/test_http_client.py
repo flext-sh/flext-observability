@@ -20,36 +20,40 @@ class TestsObservabilityHttpClient:
 
         status_code = 200
 
+        def __init__(self, sent_headers: t.JsonValue) -> None:
+            """Keep the headers that reached the client."""
+            self.sent_headers = sent_headers
+
     class SyncClient:
         """Client whose request answers directly."""
 
         @staticmethod
         def request(
-            _method: str, _url: str, **_options: t.JsonValue
+            _method: str, _url: str, **options: t.JsonValue
         ) -> TestsObservabilityHttpClient.Response:
             """Answer at once.
 
             Returns:
-                The fixed response.
+                The response carrying the received headers.
 
             """
-            return TestsObservabilityHttpClient.Response()
+            return TestsObservabilityHttpClient.Response(options.get("headers"))
 
     class AsyncClient:
         """Client whose request is awaited and that closes with ``aclose``."""
 
         @staticmethod
         async def request(
-            _method: str, _url: str, **_options: t.JsonValue
+            _method: str, _url: str, **options: t.JsonValue
         ) -> TestsObservabilityHttpClient.Response:
             """Answer when awaited.
 
             Returns:
-                The fixed response.
+                The response carrying the received headers.
 
             """
             await asyncio.sleep(0)
-            return TestsObservabilityHttpClient.Response()
+            return TestsObservabilityHttpClient.Response(options.get("headers"))
 
         @staticmethod
         async def aclose() -> None:
@@ -57,18 +61,22 @@ class TestsObservabilityHttpClient:
             await asyncio.sleep(0)
 
     def test_sync_client_answers_directly(self) -> None:
-        """An instrumented sync client returns the response itself."""
+        """An instrumented sync client returns the response and sends the context."""
         client = self.SyncClient()
         tm.ok(FlextObservability.HTTPX.setup_instrumentation(client))
+        FlextObservability.update_correlation_id("sync-operation")
         response = client.request("GET", "https://service.invalid/users")
         tm.that(response.status_code, eq=200)
+        tm.that(str(response.sent_headers), has="sync-operation")
 
     def test_async_client_is_still_awaited(self) -> None:
-        """An instrumented async client returns the response when awaited."""
+        """An instrumented async client is awaited and sends the context."""
         client = self.AsyncClient()
         tm.ok(FlextObservability.HTTPX.setup_instrumentation(client))
+        FlextObservability.update_correlation_id("async-operation")
         response = asyncio.run(client.request("GET", "https://service.invalid/users"))
         tm.that(response.status_code, eq=200)
+        tm.that(str(response.sent_headers), has="async-operation")
 
     def test_each_new_client_is_instrumented(self) -> None:
         """A client that takes the address of a freed one is instrumented too."""
